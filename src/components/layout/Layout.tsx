@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { AlertCircle, Menu, X } from 'lucide-react';
-import { AppLogo } from '../football';
 import { useData } from '../../store/DataContext';
+import { Logo } from '../ui/Logo';
 import { Sidebar } from './Sidebar';
 import { ThemeToggle } from './ThemeToggle';
 
@@ -34,11 +34,16 @@ export function Layout({ children }: LayoutProps) {
               >
                 <Menu className="w-5 h-5" />
               </button>
-              <div className="flex items-center gap-2 md:hidden min-w-0">
-                <AppLogo className="w-7 h-7 shrink-0" />
-                <span className="font-heading font-extrabold uppercase tracking-wider text-sm truncate">
-                  Stare skrzaty team maker
-                </span>
+              <div className="flex items-center gap-2.5 md:hidden min-w-0">
+                <Logo compact />
+                <div className="min-w-0">
+                  <p className="font-heading font-extrabold uppercase tracking-wider text-sm leading-tight truncate">
+                    Stare Skrzaty
+                  </p>
+                  <p className="text-[9px] font-semibold uppercase tracking-[0.2em] text-sky-500 dark:text-sky-400 truncate">
+                    Matchday Manager
+                  </p>
+                </div>
               </div>
               <div className="hidden md:flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-blue-700 dark:text-[#38BDF8] bg-blue-600/10 dark:bg-[#38BDF8]/10 border border-blue-500/25 dark:border-[#38BDF8]/30 px-3 py-1.5 rounded-md">
                 <span className="w-2 h-2 rounded-full bg-[#1D4ED8] dark:bg-[#38BDF8] animate-pulse" />

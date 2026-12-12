@@ -12,8 +12,8 @@ import {
   Users,
   X,
 } from 'lucide-react';
-import { AppLogo } from '../football';
 import { useData } from '../../store/DataContext';
+import { Logo } from '../ui/Logo';
 
 interface SidebarProps {
   open: boolean;
@@ -55,17 +55,7 @@ export function Sidebar({ open, onClose }: SidebarProps) {
 
       {/* Nagłówek / herb drużyny */}
       <div className="px-4 py-4 border-b border-[#CBD5E1]/80 dark:border-[#1E2E68] flex items-center justify-between gap-2 bg-gradient-to-r from-blue-600/10 via-sky-400/5 to-transparent dark:from-[#0E1C59]/80 dark:via-[#0B1333]/70 dark:to-transparent">
-        <div className="flex items-center gap-3 min-w-0">
-          <AppLogo className="w-10 h-10 shrink-0 drop-shadow-[0_0_10px_rgba(56,189,248,0.28)]" />
-          <div className="min-w-0">
-            <p className="font-heading font-extrabold uppercase tracking-wider text-sm text-foreground leading-tight truncate">
-              Stare skrzaty
-            </p>
-            <p className="text-[10px] font-semibold uppercase tracking-widest text-blue-700 dark:text-[#38BDF8] truncate mt-0.5">
-              team maker
-            </p>
-          </div>
-        </div>
+        <Logo />
         <button
           type="button"
           onClick={onClose}

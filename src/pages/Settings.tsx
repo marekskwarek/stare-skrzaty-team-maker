@@ -1,18 +1,23 @@
 import { useRef, useState, type ChangeEvent } from 'react';
 import {
+  CheckCircle2,
   DatabaseBackup,
   Download,
   FileSpreadsheet,
   FileText,
   Moon,
   RotateCcw,
+  Share,
+  Smartphone,
   Sun,
   Trash2,
   Upload,
 } from 'lucide-react';
+import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { ConfirmDialog } from '../components/ui/ConfirmDialog';
+import { Logo } from '../components/ui/Logo';
 import {
   exportJsonBackup,
   exportToCsv,
@@ -20,6 +25,7 @@ import {
   importPlayersFromFile,
   parseJsonBackup,
 } from '../lib/exportImport';
+import { usePwaInstall } from '../lib/usePwaInstall';
 import { useData } from '../store/DataContext';
 import { useTheme } from '../store/ThemeContext';
 
@@ -29,6 +35,7 @@ import { useTheme } from '../store/ThemeContext';
 export function Settings() {
   const { data, importBackup, importPlayers, resetStats, restoreSampleData } = useData();
   const { theme, setTheme } = useTheme();
+  const { canPrompt, isInstalled, isIos, promptInstall } = usePwaInstall();
 
   const jsonInputRef = useRef<HTMLInputElement>(null);
   const sheetInputRef = useRef<HTMLInputElement>(null);
@@ -37,6 +44,22 @@ export function Settings() {
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [confirmReset, setConfirmReset] = useState<'current' | 'all' | null>(null);
   const [confirmSample, setConfirmSample] = useState(false);
+  const [showInstallHelp, setShowInstallHelp] = useState(false);
+
+  const handleInstallApp = async () => {
+    if (canPrompt) {
+      const outcome = await promptInstall();
+      if (outcome === 'accepted') {
+        setShowInstallHelp(false);
+        setFeedback({
+          type: 'success',
+          text: 'Dodano ikonę „Stare Skrzaty” na ekran główny urządzenia.',
+        });
+      }
+      return;
+    }
+    setShowInstallHelp((prev) => !prev);
+  };
 
   const handleJsonRestore = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -99,6 +122,88 @@ export function Settings() {
           {feedback.text}
         </div>
       )}
+
+      {/* Aplikacja na ekran główny smartfona (PWA) */}
+      <Card
+        title="Aplikacja na ekran główny"
+        subtitle="Uruchamiaj Stare Skrzaty jednym kliknięciem prosto z pulpitu smartfona"
+        className="border-blue-500/40 dark:border-sky-400/35"
+      >
+        <div className="space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-center gap-3.5 min-w-0">
+              <Logo compact imageClassName="w-12 h-12" />
+              <div className="min-w-0">
+                <p className="font-heading text-sm font-bold uppercase tracking-wider text-foreground">
+                  Stare Skrzaty — Matchday Manager
+                </p>
+                <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">
+                  {isInstalled
+                    ? 'Aplikacja działa już w trybie pełnoekranowym z ekranu głównego.'
+                    : canPrompt
+                      ? 'Kliknij przycisk obok, aby automatycznie dodać ikonę aplikacji na ekran główny.'
+                      : 'Dodaj skrót z herbem drużyny na ekran główny telefonu — po kliknięciu otworzy stronę główną.'}
+                </p>
+              </div>
+            </div>
+
+            {isInstalled ? (
+              <Badge color="green" className="gap-1.5 py-1.5 px-3 self-start sm:self-center shrink-0">
+                <CheckCircle2 className="w-4 h-4" />
+                Zainstalowano na urządzeniu
+              </Badge>
+            ) : (
+              <Button
+                variant="primary"
+                onClick={handleInstallApp}
+                className="w-full sm:w-auto min-h-[44px] shrink-0"
+              >
+                <Smartphone className="w-4 h-4" />
+                Dodaj ikonę na ekran główny
+              </Button>
+            )}
+          </div>
+
+          {showInstallHelp && !isInstalled && (
+            <div className="rounded-lg border border-blue-500/30 dark:border-sky-400/30 bg-blue-600/5 dark:bg-[#050A1F]/70 p-3.5 text-xs text-muted-foreground space-y-2">
+              {isIos ? (
+                <>
+                  <p className="font-semibold text-foreground flex items-center gap-1.5">
+                    <Share className="w-3.5 h-3.5 text-[#1D4ED8] dark:text-[#38BDF8]" />
+                    Instrukcja dla iPhone / iPad (Safari):
+                  </p>
+                  <ol className="list-decimal list-inside space-y-1">
+                    <li>
+                      Dotknij ikony <strong className="text-foreground">Udostępnij</strong> (kwadrat
+                      ze strzałką w górę) na pasku Safari.
+                    </li>
+                    <li>
+                      Wybierz z listy <strong className="text-foreground">Do ekranu początkowego</strong>,
+                      a następnie kliknij <strong className="text-foreground">Dodaj</strong>.
+                    </li>
+                  </ol>
+                </>
+              ) : (
+                <>
+                  <p className="font-semibold text-foreground">
+                    Jeśli przeglądarka nie otworzyła okna automatycznie:
+                  </p>
+                  <ol className="list-decimal list-inside space-y-1">
+                    <li>
+                      Otwórz menu przeglądarki (<strong className="text-foreground">⋮</strong> w prawym
+                      górnym rogu Chrome / Edge).
+                    </li>
+                    <li>
+                      Wybierz <strong className="text-foreground">Dodaj do ekranu głównego</strong> lub{' '}
+                      <strong className="text-foreground">Zainstaluj aplikację</strong>.
+                    </li>
+                  </ol>
+                </>
+              )}
+            </div>
+          )}
+        </div>
+      </Card>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         {/* Eksport Excel i CSV */}
