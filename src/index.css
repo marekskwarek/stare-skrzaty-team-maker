@@ -1,0 +1,59 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Paleta kolorów zgodna z DESIGN_SYSTEM.md (UEFA Champions League Broadcast) */
+:root {
+  --background: #F1F5F9;
+  --card: #FFFFFF;
+  --border: #CBD5E1;
+  --foreground: #060B26;
+  --muted-foreground: #475569;
+  --primary: #1D4ED8;
+  --primary-hover: #1E40AF;
+  --accent-glow: #38BDF8;
+  --trophy-gold: #F59E0B;
+}
+
+/* Tryb ciemny — Flagowy "Starball Night" */
+.dark {
+  --background: #050A1F;
+  --card: #0B1333;
+  --border: #1E2E68;
+  --foreground: #F8FAFC;
+  --muted-foreground: #94A3B8;
+  --primary: #2563EB;
+  --primary-hover: #1D4ED8;
+  --accent-glow: #38BDF8;
+  --trophy-gold: #F59E0B;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+  }
+
+  html.dark {
+    color-scheme: dark;
+  }
+
+  body {
+    font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background-color: var(--background);
+    color: var(--foreground);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  .dark body {
+    background-color: #050A1F;
+    background-image: radial-gradient(ellipse at top, #0E1C59 0%, #050A1F 60%);
+    background-attachment: fixed;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: Montserrat, Inter, system-ui, sans-serif;
+  }
+}

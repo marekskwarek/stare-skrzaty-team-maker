@@ -1,0 +1,332 @@
+import { useRef, useState, type ChangeEvent } from 'react';
+import {
+  DatabaseBackup,
+  Download,
+  FileSpreadsheet,
+  FileText,
+  Moon,
+  RotateCcw,
+  Sun,
+  Trash2,
+  Upload,
+} from 'lucide-react';
+import { Button } from '../components/ui/Button';
+import { Card } from '../components/ui/Card';
+import { ConfirmDialog } from '../components/ui/ConfirmDialog';
+import {
+  exportJsonBackup,
+  exportToCsv,
+  exportToExcel,
+  importPlayersFromFile,
+  parseJsonBackup,
+} from '../lib/exportImport';
+import { useData } from '../store/DataContext';
+import { useTheme } from '../store/ThemeContext';
+
+/**
+ * Strona ustawień: eksport Excel/CSV, import danych, kopia zapasowa JSON, reset statystyk i motyw.
+ */
+export function Settings() {
+  const { data, importBackup, importPlayers, resetStats, restoreSampleData } = useData();
+  const { theme, setTheme } = useTheme();
+
+  const jsonInputRef = useRef<HTMLInputElement>(null);
+  const sheetInputRef = useRef<HTMLInputElement>(null);
+
+  const [replaceOnImport, setReplaceOnImport] = useState(false);
+  const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const [confirmReset, setConfirmReset] = useState<'current' | 'all' | null>(null);
+  const [confirmSample, setConfirmSample] = useState(false);
+
+  const handleJsonRestore = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+
+    const text = await file.text();
+    const parsed = parseJsonBackup(text);
+    if (!parsed.ok) {
+      setFeedback({ type: 'error', text: parsed.error });
+      return;
+    }
+    importBackup(parsed.data);
+    setFeedback({
+      type: 'success',
+      text: `Kopia zapasowa została zapisana w chmurze (${parsed.data.players.length} zawodników, ${parsed.data.matches.length} meczów).`,
+    });
+  };
+
+  const handleSheetImport = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+
+    const result = await importPlayersFromFile(file);
+    if (!result.ok) {
+      setFeedback({ type: 'error', text: result.error ?? 'Błąd importu pliku.' });
+      return;
+    }
+    importPlayers(result.players, replaceOnImport);
+    const warnSuffix =
+      result.warnings.length > 0 ? ` Pominięto/ostrzeżenia: ${result.warnings.length}.` : '';
+    setFeedback({
+      type: 'success',
+      text: `Zaimportowano i zapisano w chmurze ${result.players.length} zawodników (${
+        replaceOnImport ? 'zastąpiono listę' : 'dopisano do obecnej listy'
+      }).${warnSuffix}`,
+    });
+  };
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="font-heading text-2xl md:text-3xl font-extrabold uppercase tracking-wide text-foreground">
+          Ustawienia i dane
+        </h1>
+        <p className="text-sm text-muted-foreground mt-1">
+          Eksport do Excel i CSV, kopia zapasowa JSON, import zawodników oraz zarządzanie danymi.
+        </p>
+      </div>
+
+      {feedback && (
+        <div
+          className={`p-4 rounded-xl border text-sm ${
+            feedback.type === 'success'
+              ? 'bg-emerald-500/10 border-emerald-500/35 text-emerald-700 dark:text-emerald-300'
+              : 'bg-rose-500/10 border-rose-500/35 text-rose-700 dark:text-rose-300'
+          }`}
+        >
+          {feedback.text}
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        {/* Eksport Excel i CSV */}
+        <Card
+          title="Eksport danych"
+          subtitle="Pobierz listy zawodników, historię meczów i statystyki"
+        >
+          <div className="space-y-3">
+            <Button
+              variant="primary"
+              className="w-full min-h-[44px] justify-start"
+              onClick={() => exportToExcel(data, 'all')}
+            >
+              <FileSpreadsheet className="w-4 h-4" />
+              Eksportuj pełny raport do Excel (.xlsx)
+            </Button>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                className="w-full min-h-[44px] sm:min-h-[40px]"
+                onClick={() => exportToCsv(data, 'players')}
+              >
+                <FileText className="w-3.5 h-3.5" />
+                CSV Zawodnicy
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                className="w-full min-h-[44px] sm:min-h-[40px]"
+                onClick={() => exportToCsv(data, 'matches')}
+              >
+                <FileText className="w-3.5 h-3.5" />
+                CSV Mecze
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                className="w-full min-h-[44px] sm:min-h-[40px]"
+                onClick={() => exportToCsv(data, 'stats', 'all')}
+              >
+                <FileText className="w-3.5 h-3.5" />
+                CSV Statystyki
+              </Button>
+            </div>
+          </div>
+        </Card>
+
+        {/* Kopia zapasowa JSON */}
+        <Card
+          title="Kopia zapasowa (JSON)"
+          subtitle="Pełny backup wszystkich zawodników, meczów, boisk i sezonów"
+        >
+          <div className="space-y-3">
+            <div className="flex flex-col sm:flex-row flex-wrap gap-2.5">
+              <Button
+                variant="secondary"
+                className="w-full sm:w-auto min-h-[44px]"
+                onClick={() => exportJsonBackup(data)}
+              >
+                <Download className="w-4 h-4" />
+                Pobierz kopię JSON
+              </Button>
+              <Button
+                variant="outline"
+                className="w-full sm:w-auto min-h-[44px]"
+                onClick={() => jsonInputRef.current?.click()}
+              >
+                <Upload className="w-4 h-4" />
+                Przywróć z JSON
+              </Button>
+              <input
+                ref={jsonInputRef}
+                type="file"
+                accept=".json,application/json"
+                onChange={handleJsonRestore}
+                className="hidden"
+              />
+            </div>
+            <p className="text-xs text-muted-foreground leading-relaxed">
+              Dane aplikacji są przechowywane w chmurze Cloud Firestore i współdzielone w czasie
+              rzeczywistym ze wszystkimi osobami posiadającymi link. Ponieważ każdy z dostępem może
+              edytować lub usuwać wpisy, zalecamy regularne pobieranie kopii zapasowej JSON.
+            </p>
+          </div>
+        </Card>
+
+        {/* Import zawodników CSV / XLSX */}
+        <Card
+          title="Import zawodników (CSV / Excel)"
+          subtitle="Wczytaj arkusz z kolumnami: Imię, Nazwisko, Pseudonim, Pozycja, Ocena, Aktywny"
+        >
+          <div className="space-y-3">
+            <label className="flex items-center gap-2.5 min-h-[40px] text-xs text-muted-foreground cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={replaceOnImport}
+                onChange={(e) => setReplaceOnImport(e.target.checked)}
+                className="w-4 h-4 rounded accent-[#2563EB] dark:accent-[#38BDF8]"
+              />
+              Zastąp obecną listę zawodników (domyślnie dopisuje nowych)
+            </label>
+
+            <div>
+              <Button
+                variant="outline"
+                className="w-full sm:w-auto min-h-[44px]"
+                onClick={() => sheetInputRef.current?.click()}
+              >
+                <DatabaseBackup className="w-4 h-4" />
+                Wybierz plik .csv / .xlsx
+              </Button>
+              <input
+                ref={sheetInputRef}
+                type="file"
+                accept=".csv,.xlsx,.xls"
+                onChange={handleSheetImport}
+                className="hidden"
+              />
+            </div>
+          </div>
+        </Card>
+
+        {/* Motyw */}
+        <Card title="Wygląd interfejsu" subtitle="Wybierz preferowany tryb kolorystyczny">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button
+              type="button"
+              onClick={() => setTheme('light')}
+              className={`min-h-[48px] p-3.5 rounded-lg border flex items-center gap-3 text-sm font-semibold transition-all ${
+                theme === 'light'
+                  ? 'border-[#1D4ED8] bg-blue-600/10 text-[#1D4ED8] ring-1 ring-[#1D4ED8]'
+                  : 'border-[#CBD5E1] dark:border-[#1E2E68] text-foreground hover:bg-blue-500/10'
+              }`}
+            >
+              <Sun className="w-4 h-4 text-amber-500 shrink-0" />
+              Tryb jasny
+            </button>
+            <button
+              type="button"
+              onClick={() => setTheme('dark')}
+              className={`min-h-[48px] p-3.5 rounded-lg border flex items-center gap-3 text-sm font-semibold transition-all ${
+                theme === 'dark'
+                  ? 'border-[#38BDF8] bg-[#38BDF8]/15 text-[#38BDF8] ring-1 ring-[#38BDF8]'
+                  : 'border-[#CBD5E1] dark:border-[#1E2E68] text-foreground hover:bg-blue-500/10'
+              }`}
+            >
+              <Moon className="w-4 h-4 text-[#38BDF8] shrink-0" />
+              Tryb ciemny
+            </button>
+          </div>
+        </Card>
+      </div>
+
+      {/* Strefa resetu */}
+      <Card
+        title="Reset statystyk i dane przykładowe"
+        subtitle="Reset statystyk usuwa mecze przy pełnym zachowaniu listy zawodników i boisk"
+        className="border-rose-500/35 dark:border-rose-500/35"
+      >
+        <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3">
+          <Button
+            variant="outline"
+            className="w-full sm:w-auto min-h-[44px] border-rose-500/50 text-rose-600 hover:bg-rose-500/10 dark:border-rose-500/45 dark:text-rose-400 dark:hover:bg-rose-500/15"
+            onClick={() => setConfirmReset('current')}
+          >
+            <Trash2 className="w-4 h-4 text-rose-500" />
+            Resetuj statystyki bieżącego sezonu
+          </Button>
+          <Button
+            variant="danger"
+            className="w-full sm:w-auto min-h-[44px] bg-rose-600 hover:bg-rose-700"
+            onClick={() => setConfirmReset('all')}
+          >
+            <Trash2 className="w-4 h-4" />
+            Resetuj wszystkie statystyki (wszystkie sezony)
+          </Button>
+          <Button
+            variant="secondary"
+            className="w-full sm:w-auto min-h-[44px]"
+            onClick={() => setConfirmSample(true)}
+          >
+            <RotateCcw className="w-4 h-4" />
+            Przywróć dane przykładowe (20 zawodników)
+          </Button>
+        </div>
+      </Card>
+
+      <ConfirmDialog
+        open={confirmReset !== null}
+        onClose={() => setConfirmReset(null)}
+        onConfirm={() => {
+          if (confirmReset) {
+            resetStats(confirmReset);
+            setFeedback({
+              type: 'success',
+              text:
+                confirmReset === 'all'
+                  ? 'Zresetowano wszystkie statystyki i mecze w chmurze. Lista zawodników została zachowana.'
+                  : 'Zresetowano mecze i statystyki bieżącego sezonu w chmurze.',
+            });
+          }
+        }}
+        title="Reset statystyk"
+        message={
+          confirmReset === 'all'
+            ? 'Czy na pewno chcesz usunąć wszystkie mecze ze wszystkich sezonów? Zawodnicy oraz boiska pozostaną nienaruszeni.'
+            : 'Czy na pewno chcesz usunąć wszystkie mecze z bieżącego sezonu? Lista zawodników zostanie zachowana.'
+        }
+        confirmLabel="Resetuj statystyki"
+      />
+
+      <ConfirmDialog
+        open={confirmSample}
+        onClose={() => setConfirmSample(false)}
+        onConfirm={() => {
+          restoreSampleData();
+          setFeedback({
+            type: 'success',
+            text: 'Zapisano w chmurze zestaw danych przykładowych (20 zawodników, 3 boiska, 8 meczów).',
+          });
+        }}
+        title="Przywróć dane przykładowe"
+        message="Uwaga: ta operacja zastąpi wspólne dane online dla wszystkich użytkowników zestawem startowym (20 zawodników, 3 boiska, Sezon 2026 i 8 meczów)."
+        confirmLabel="Przywróć dane"
+        variant="primary"
+      />
+    </div>
+  );
+}

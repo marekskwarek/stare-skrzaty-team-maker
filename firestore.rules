@@ -1,0 +1,215 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// Access Model:
+//   Shared collaborative workspace without Firebase Authentication
+//   (explicitly configured per user specification). Unauthenticated
+//   read/write/delete is restricted ONLY to the explicitly matched
+//   paths below; all other collections, documents, and subcollections
+//   are denied by default.
+//
+// Collection: players
+// Document ID: {id} (UUID or short slug, 1..128 chars)
+// Fields:
+//   - id: string (required, immutable via path match id == {id}, 1..128 chars)
+//   - firstName: string (required, 1..60 chars)
+//   - lastName: string (required, 1..60 chars)
+//   - nickname: string (required, 0..60 chars)
+//   - position: string (required, enum: 'GK' | 'DEF' | 'MID' | 'FWD' | 'UNI')
+//   - skill: int (required, range 1..10)
+//   - active: bool (required)
+//   - joinedAt: string (required, 0..10 chars, e.g. YYYY-MM-DD)
+//
+// Collection: venues
+// Document ID: {id} (UUID or short slug, 1..128 chars)
+// Fields:
+//   - id: string (required, immutable via path match id == {id}, 1..128 chars)
+//   - name: string (required, 1..100 chars)
+//   - address: string (required, 0..200 chars)
+//   - surface: string (required, enum: 'trawa' | 'sztuczna' | 'hala' | 'orlik')
+//   - notes: string (optional, 0..500 chars)
+//
+// Collection: seasons
+// Document ID: {id} (UUID or short slug, 1..128 chars)
+// Fields:
+//   - id: string (required, immutable via path match id == {id}, 1..128 chars)
+//   - name: string (required, 1..60 chars)
+//   - startDate: string (required, 1..25 chars)
+//   - endDate: string (optional, 0..25 chars)
+//   - archived: bool (required)
+//
+// Collection: matches
+// Document ID: {id} (UUID or short slug, 1..128 chars)
+// Fields:
+//   - id: string (required, immutable via path match id == {id}, 1..128 chars)
+//   - seasonId: string (required, 1..100 chars)
+//   - dateTime: string (required, 1..25 chars, e.g. YYYY-MM-DDTHH:mm)
+//   - teams: list (required, 2..4 items; deep element validation omitted per spec)
+//   - score: list (required, 2..4 items; deep element validation omitted per spec)
+//   - goals: list (required, 0..200 items; deep element validation omitted per spec)
+//   - venueId: string (optional, 0..100 chars)
+//   - mvpId: string (optional, 0..100 chars)
+//   - notes: string (optional, 0..500 chars)
+//
+// Document: meta/app
+// Document ID: app (singleton)
+// Fields:
+//   - currentSeasonId: string (required, 1..100 chars)
+//   - version: number (int or float, required, >= 1)
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Verify all required keys exist on the resulting document
+    function hasRequiredFields(data, fields) {
+      return data.keys().hasAll(fields);
+    }
+
+    // Verify no extraneous/unexpected keys exist on the resulting document
+    function hasOnlyAllowedFields(data, fields) {
+      return data.keys().hasOnly(fields);
+    }
+
+    // Enforce exact required + allowed schema bounds
+    function hasExactKeys(data, requiredFields, allowedFields) {
+      return hasRequiredFields(data, requiredFields) &&
+             hasOnlyAllowedFields(data, allowedFields);
+    }
+
+    // Validate string type and length bounds
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    // Validate optional string field (absent, or string within length bounds)
+    function isValidOptionalString(data, field, minLen, maxLen) {
+      return !(field in data) || isValidString(data[field], minLen, maxLen);
+    }
+
+    // Validate list type and size bounds
+    function isValidListBounds(val, minSize, maxSize) {
+      return val is list && val.size() >= minSize && val.size() <= maxSize;
+    }
+
+    // Validate document id matches path wildcard and stays bounded
+    function isValidDocId(docId, data) {
+      return data.id is string &&
+             data.id == docId &&
+             data.id.size() >= 1 &&
+             data.id.size() <= 128;
+    }
+
+    // ===============================================================
+    // Domain Validators (used in both create and update rules)
+    // ===============================================================
+
+    function isValidPlayer(docId, data) {
+      let keys = ['id', 'firstName', 'lastName', 'nickname', 'position', 'skill', 'active', 'joinedAt'];
+      return hasExactKeys(data, keys, keys) &&
+             isValidDocId(docId, data) &&
+             isValidString(data.firstName, 1, 60) &&
+             isValidString(data.lastName, 1, 60) &&
+             isValidString(data.nickname, 0, 60) &&
+             data.position is string &&
+             data.position in ['GK', 'DEF', 'MID', 'FWD', 'UNI'] &&
+             data.skill is int &&
+             data.skill >= 1 &&
+             data.skill <= 10 &&
+             data.active is bool &&
+             isValidString(data.joinedAt, 0, 10);
+    }
+
+    function isValidVenue(docId, data) {
+      let required = ['id', 'name', 'address', 'surface'];
+      let allowed = ['id', 'name', 'address', 'surface', 'notes'];
+      return hasExactKeys(data, required, allowed) &&
+             isValidDocId(docId, data) &&
+             isValidString(data.name, 1, 100) &&
+             isValidString(data.address, 0, 200) &&
+             data.surface is string &&
+             data.surface in ['trawa', 'sztuczna', 'hala', 'orlik'] &&
+             isValidOptionalString(data, 'notes', 0, 500);
+    }
+
+    function isValidSeason(docId, data) {
+      let required = ['id', 'name', 'startDate', 'archived'];
+      let allowed = ['id', 'name', 'startDate', 'archived', 'endDate'];
+      return hasExactKeys(data, required, allowed) &&
+             isValidDocId(docId, data) &&
+             isValidString(data.name, 1, 60) &&
+             isValidString(data.startDate, 1, 25) &&
+             data.archived is bool &&
+             isValidOptionalString(data, 'endDate', 0, 25);
+    }
+
+    function isValidMatch(docId, data) {
+      let required = ['id', 'seasonId', 'dateTime', 'teams', 'score', 'goals'];
+      let allowed = ['id', 'seasonId', 'dateTime', 'teams', 'score', 'goals', 'venueId', 'mvpId', 'notes'];
+      return hasExactKeys(data, required, allowed) &&
+             isValidDocId(docId, data) &&
+             isValidString(data.seasonId, 1, 100) &&
+             isValidString(data.dateTime, 1, 25) &&
+             isValidListBounds(data.teams, 2, 4) &&
+             isValidListBounds(data.score, 2, 4) &&
+             isValidListBounds(data.goals, 0, 200) &&
+             isValidOptionalString(data, 'venueId', 0, 100) &&
+             isValidOptionalString(data, 'mvpId', 0, 100) &&
+             isValidOptionalString(data, 'notes', 0, 500);
+    }
+
+    function isValidMetaApp(data) {
+      let keys = ['currentSeasonId', 'version'];
+      return hasExactKeys(data, keys, keys) &&
+             isValidString(data.currentSeasonId, 1, 100) &&
+             data.version is number &&
+             data.version >= 1;
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    match /players/{id} {
+      allow read, delete: if true;
+      allow create, update: if isValidPlayer(id, request.resource.data);
+    }
+
+    match /venues/{id} {
+      allow read, delete: if true;
+      allow create, update: if isValidVenue(id, request.resource.data);
+    }
+
+    match /seasons/{id} {
+      allow read, delete: if true;
+      allow create, update: if isValidSeason(id, request.resource.data);
+    }
+
+    match /matches/{id} {
+      allow read, delete: if true;
+      allow create, update: if isValidMatch(id, request.resource.data);
+    }
+
+    match /meta/app {
+      allow read: if true;
+      allow create, update: if isValidMetaApp(request.resource.data);
+      allow delete: if false;
+    }
+
+    // ===============================================================
+    // Default Deny (all other collections, docs, and subcollections)
+    // ===============================================================
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
