@@ -1,0 +1,109 @@
+<!-- VARIANT: Elevated (StatCard KPI) -->
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+      <!-- COMPONENT: card-elevated -->
+      <article
+        data-component-id="card-elevated"
+        data-component-type="card"
+        data-component-variant="elevated"
+        class="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-5 flex flex-col justify-between gap-3"
+      >
+        <header class="flex items-center justify-between gap-2">
+          <h3 data-design-text-token="label-md" class="font-label text-label-md uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant">Zawodnicy</h3>
+          <span class="w-9 h-9 rounded bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-primary dark:text-dark-primary flex items-center justify-center">
+            <i data-lucide="users" class="w-4 h-4" aria-hidden="true"></i>
+          </span>
+        </header>
+        <div class="flex flex-col gap-1">
+          <p data-design-text-token="display-md" class="font-display text-display-md tabular-nums text-light-on-surface dark:text-dark-on-surface">20</p>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm tabular-nums text-light-on-surface-variant dark:text-dark-on-surface-variant">18 aktywnych w sezonie</p>
+        </div>
+      </article>
+    </div>
+
+<!-- VARIANT: Action (TeamBalanceBar) -->
+<div class="flex flex-col gap-4 max-w-xl">
+      <!-- COMPONENT: card-action -->
+      <article
+        data-component-id="card-action"
+        data-component-type="card"
+        data-component-variant="action"
+        class="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-5 flex flex-col gap-4"
+      >
+        <header class="flex items-center justify-between gap-2">
+          <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface dark:text-dark-on-surface">Balans drużyn</h3>
+          <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums text-light-primary dark:text-dark-primary">94% zgodności</span>
+        </header>
+        <div class="flex flex-col gap-3">
+          <div class="flex flex-col gap-1.5">
+            <div class="flex items-center justify-between text-body-sm">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">90–100% (Optymalny)</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums text-light-on-surface dark:text-dark-on-surface">Różnica: 2.1%</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-light-surface-container-highest dark:bg-dark-surface-container-highest overflow-hidden">
+              <div class="h-full rounded-full bg-success" style="width: 94%"></div>
+            </div>
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <div class="flex items-center justify-between text-body-sm">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">75–89% (Umiarkowany)</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums text-light-on-surface dark:text-dark-on-surface">Różnica: 8.4%</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-light-surface-container-highest dark:bg-dark-surface-container-highest overflow-hidden">
+              <div class="h-full rounded-full bg-warning" style="width: 82%"></div>
+            </div>
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <div class="flex items-center justify-between text-body-sm">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">&lt;75% (Niezbalansowany)</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums text-light-error dark:text-dark-error">Różnica: 18.5%</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-light-surface-container-highest dark:bg-dark-surface-container-highest overflow-hidden">
+              <div class="h-full rounded-full bg-light-error dark:bg-dark-error" style="width: 64%"></div>
+            </div>
+          </div>
+        </div>
+        <footer class="flex items-center justify-end gap-2 pt-2 border-t border-light-outline-variant dark:border-dark-outline-variant">
+          <button type="button" class="min-h-[44px] px-4 rounded bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Przelosuj</span>
+          </button>
+        </footer>
+      </article>
+    </div>
+
+<!-- VARIANT: Interactive -->
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+      <!-- COMPONENT: card-interactive -->
+      <a
+        href="#mecz"
+        data-component-id="card-interactive"
+        data-component-type="card"
+        data-component-variant="interactive"
+        class="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-5 flex flex-col gap-2 hover:bg-light-surface-container dark:hover:bg-dark-surface-container hover:border-light-primary dark:hover:border-dark-primary transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary"
+      >
+        <header class="flex items-center justify-between">
+          <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface dark:text-dark-on-surface">Hala Miejska OSiR</h3>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm tabular-nums text-light-on-surface-variant dark:text-dark-on-surface-variant">12.12.2026</span>
+        </header>
+        <div>
+          <p data-design-text-token="body-md" class="font-body text-body-md tabular-nums text-light-on-surface-variant dark:text-dark-on-surface-variant">Zieloni 4 : 6 Biali — Zobacz szczegóły</p>
+        </div>
+      </a>
+
+      <!-- COMPONENT: card-interactive-2 -->
+      <div
+        role="button"
+        tabindex="0"
+        data-component-id="card-interactive-2"
+        data-component-type="card"
+        data-component-variant="interactive"
+        class="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-5 flex flex-col gap-2 hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary cursor-pointer"
+      >
+        <header>
+          <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface dark:text-dark-on-surface">Sezon Zima 2026/27</h3>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm tabular-nums text-light-on-surface-variant dark:text-dark-on-surface-variant">8 rozegranych kolejek</p>
+        </header>
+        <div>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Kliknij, aby przełączyć aktywny sezon.</p>
+        </div>
+      </div>
+    </div>

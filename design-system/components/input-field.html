@@ -1,0 +1,33 @@
+<!-- VARIANT: Text -->
+<div class="flex flex-wrap items-start gap-6 max-w-md">
+      <!-- COMPONENT: input-field-text -->
+      <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-1.5 w-full">
+        <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">Imię i nazwisko zawodnika</span>
+        <input
+          type="text"
+          placeholder="np. Dawid Piotrowski"
+          aria-describedby="input-field-text-1-hint"
+          class="min-h-[44px] w-full rounded px-3.5 py-2.5 bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant placeholder:text-light-on-surface-variant/60 dark:placeholder:text-dark-on-surface-variant/60 focus:border-light-primary dark:focus:border-dark-primary focus:ring-1 focus:ring-light-primary dark:focus:ring-dark-primary font-body text-body-md"
+        >
+        <span id="input-field-text-1-hint" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Widoczne na liście składów i w rankingach.</span>
+      </label>
+    </div>
+
+<!-- VARIANT: With Icon -->
+<div class="flex flex-wrap items-start gap-6 max-w-md">
+      <!-- COMPONENT: input-field-icon -->
+      <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-1.5 w-full">
+        <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">Szukaj zawodnika</span>
+        <div class="relative flex items-center">
+          <span aria-hidden="true" class="absolute left-3.5 text-light-on-surface-variant dark:text-dark-on-surface-variant pointer-events-none">
+            <i data-lucide="search" class="w-4 h-4"></i>
+          </span>
+          <input
+            type="search"
+            placeholder="Wpisz nazwisko lub pozycję..."
+            class="min-h-[44px] w-full rounded pl-10 pr-3.5 py-2.5 bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant placeholder:text-light-on-surface-variant/60 dark:placeholder:text-dark-on-surface-variant/60 focus:border-light-primary dark:focus:border-dark-primary focus:ring-1 focus:ring-light-primary dark:focus:ring-dark-primary font-body text-body-md"
+          >
+        </div>
+        <span id="input-field-icon-1-hint" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Filtruj po imieniu, nazwisku lub roli na boisku.</span>
+      </label>
+    </div>

@@ -1,0 +1,104 @@
+<!-- VARIANT: Standard -->
+<div class="w-full overflow-x-auto rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low">
+      <!-- COMPONENT: table-standard -->
+      <div
+        data-component-id="table-standard"
+        data-component-type="table"
+        data-component-variant="standard"
+      >
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container">
+              <th scope="col" class="py-3 px-4">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant">#</span>
+              </th>
+              <th scope="col" class="py-3 px-4">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant">Zawodnik</span>
+              </th>
+              <th scope="col" class="py-3 px-4 text-right">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant">Gole</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-light-outline-variant/60 dark:divide-dark-outline-variant/60">
+            <tr class="hover:bg-light-surface-container/60 dark:hover:bg-dark-surface-container/60 transition-colors duration-state-change">
+              <td class="py-3 px-4 tabular-nums">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-prestige-gold">1</span>
+              </td>
+              <td class="py-3 px-4">
+                <span data-design-text-token="body-md" class="font-body text-body-md font-semibold text-light-on-surface dark:text-dark-on-surface">Dawid Piotrowski</span>
+              </td>
+              <td class="py-3 px-4 text-right tabular-nums">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-primary dark:text-dark-primary">14</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+<!-- VARIANT: Interactive -->
+<div class="w-full overflow-x-auto rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low">
+      <!-- COMPONENT: table-interactive -->
+      <div
+        data-component-id="table-interactive"
+        data-component-type="table"
+        data-component-variant="interactive"
+      >
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container">
+              <th scope="col" aria-sort="none" class="py-3 px-4">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant">Zawodnik</span>
+              </th>
+              <th scope="col" aria-sort="descending" class="py-3 px-4 text-right">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-light-primary dark:text-dark-primary">Ocena</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-light-outline-variant/60 dark:divide-dark-outline-variant/60">
+            <tr class="hover:bg-light-surface-container/60 dark:hover:bg-dark-surface-container/60 transition-colors duration-state-change">
+              <td class="py-3 px-4">
+                <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface">Dawid Piotrowski</span>
+              </td>
+              <td class="py-3 px-4 text-right tabular-nums">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">9.2</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+<!-- VARIANT: Selectable -->
+<div class="w-full overflow-x-auto rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low">
+      <!-- COMPONENT: table-selectable -->
+      <div
+        data-component-id="table-selectable"
+        data-component-type="table"
+        data-component-variant="selectable"
+      >
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container">
+              <th scope="col" class="py-3 px-4 w-12">
+                <input type="checkbox" aria-label="Zaznacz wszystkich" class="w-5 h-5 rounded border-light-outline dark:border-dark-outline bg-transparent text-light-primary dark:text-dark-primary focus:ring-light-primary dark:focus:ring-dark-primary">
+              </th>
+              <th scope="col" aria-sort="none" class="py-3 px-4">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant">Zawodnik</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr aria-selected="true" class="bg-light-surface-container/40 dark:bg-dark-surface-container/40">
+              <td class="py-3 px-4">
+                <input type="checkbox" checked aria-label="Wybierz Dawid Piotrowski" class="w-5 h-5 rounded border-light-outline dark:border-dark-outline bg-transparent text-light-primary dark:text-dark-primary focus:ring-light-primary dark:focus:ring-dark-primary">
+              </td>
+              <td class="py-3 px-4">
+                <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface">Dawid Piotrowski</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
