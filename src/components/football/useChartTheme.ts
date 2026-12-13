@@ -13,7 +13,7 @@ export interface ChartThemePalette {
 
 /**
  * Hook dostarczający dynamiczną paletę kolorów dla wykresów Chart.js
- * zgodną z aktualnym motywem (Dark Mode "Starball Night" / Light Mode "Broadcast Day").
+ * zgodną z Stitch Design System (Dark: Pitch Lime #9EE939 / Light: Turf Green #416900).
  */
 export function useChartTheme(): ChartThemePalette {
   const { theme } = useTheme();
@@ -21,12 +21,12 @@ export function useChartTheme(): ChartThemePalette {
 
   return {
     isDark,
-    lineOrBarColor: isDark ? '#38BDF8' : '#1D4ED8',
-    fillColor: isDark ? 'rgba(56, 189, 248, 0.18)' : 'rgba(29, 78, 216, 0.12)',
-    gridColor: isDark ? 'rgba(30, 46, 104, 0.5)' : 'rgba(148, 163, 184, 0.25)',
-    tickColor: isDark ? '#94A3B8' : '#475569',
-    tooltipBg: isDark ? '#0B1333' : '#060B26',
-    tooltipBorder: isDark ? '#1E2E68' : '#CBD5E1',
-    tooltipText: '#F8FAFC',
+    lineOrBarColor: isDark ? '#9EE939' : '#416900',
+    fillColor: isDark ? 'rgba(158, 233, 57, 0.20)' : 'rgba(65, 105, 0, 0.16)',
+    gridColor: isDark ? 'rgba(218, 226, 253, 0.08)' : 'rgba(19, 27, 46, 0.08)',
+    tickColor: isDark ? '#8B947D' : '#727A64',
+    tooltipBg: isDark ? '#171F33' : '#FFFFFF',
+    tooltipBorder: isDark ? '#424936' : '#C1CAB0',
+    tooltipText: isDark ? '#DAE2FD' : '#131B2E',
   };
 }

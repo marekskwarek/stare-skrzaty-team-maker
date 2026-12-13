@@ -14,7 +14,7 @@ interface PlayerFormProps {
 const POSITIONS: Position[] = ['GK', 'DEF', 'MID', 'FWD', 'UNI'];
 
 const INPUT_CLASS =
-  'w-full min-h-[44px] sm:min-h-[40px] px-3 py-2 text-sm rounded-lg border border-[#CBD5E1] dark:border-[#1E2E68] bg-white dark:bg-[#050A1F]/70 text-foreground placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#38BDF8]';
+  'w-full min-h-[44px] sm:min-h-[40px] px-3 py-2 text-sm rounded-lg border border-outline-variant/60 bg-surface-lowest text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary';
 
 const LABEL_CLASS =
   'block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground mb-1.5';
@@ -81,7 +81,7 @@ export function PlayerForm({ open, onClose, onSubmit, initialPlayer }: PlayerFor
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         {error && (
-          <div className="p-3 rounded-lg bg-rose-500/10 border border-rose-500/35 text-xs text-rose-600 dark:text-rose-300">
+          <div className="p-3 rounded-lg bg-danger-container border border-danger/35 text-xs text-danger-on-container">
             {error}
           </div>
         )}
@@ -138,7 +138,7 @@ export function PlayerForm({ open, onClose, onSubmit, initialPlayer }: PlayerFor
           </div>
         </div>
 
-        <div className="rounded-lg border border-[#CBD5E1]/80 dark:border-[#1E2E68] bg-slate-50/70 dark:bg-[#050A1F]/45 p-3.5">
+        <div className="rounded-lg border border-outline-variant/50 bg-surface-container/60 dark:bg-surface-lowest/60 p-3.5">
           <div className="flex items-center justify-between gap-2 mb-2">
             <label className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
               Ocena umiejętności (1–10)
@@ -151,7 +151,7 @@ export function PlayerForm({ open, onClose, onSubmit, initialPlayer }: PlayerFor
             max={10}
             value={skill}
             onChange={(e) => setSkill(Number(e.target.value))}
-            className="w-full h-2 accent-[#2563EB] dark:accent-[#38BDF8] cursor-pointer"
+            className="w-full h-2 accent-[#416900] dark:accent-[#9EE939] cursor-pointer"
           />
           <div className="flex justify-between text-[11px] text-muted-foreground mt-1.5 tabular-nums">
             <span>1 (Początkujący)</span>
@@ -171,18 +171,18 @@ export function PlayerForm({ open, onClose, onSubmit, initialPlayer }: PlayerFor
             />
           </div>
 
-          <label className="flex items-center gap-3 min-h-[44px] sm:min-h-[40px] px-3 rounded-lg border border-[#CBD5E1] dark:border-[#1E2E68] bg-slate-50/70 dark:bg-[#050A1F]/50 cursor-pointer select-none">
+          <label className="flex items-center gap-3 min-h-[44px] sm:min-h-[40px] px-3 rounded-lg border border-outline-variant/60 bg-surface-container/60 dark:bg-surface-lowest/60 cursor-pointer select-none">
             <input
               type="checkbox"
               checked={active}
               onChange={(e) => setActive(e.target.checked)}
-              className="w-4 h-4 rounded accent-[#2563EB] dark:accent-[#38BDF8]"
+              className="w-4 h-4 rounded accent-[#416900] dark:accent-[#9EE939]"
             />
             <span className="text-sm font-medium text-foreground">Zawodnik aktywny</span>
           </label>
         </div>
 
-        <div className="pt-3 flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5 border-t border-[#CBD5E1]/70 dark:border-[#1E2E68]">
+        <div className="pt-3 flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5 border-t border-outline-variant/45">
           <Button variant="outline" onClick={onClose} className="w-full sm:w-auto">
             Anuluj
           </Button>

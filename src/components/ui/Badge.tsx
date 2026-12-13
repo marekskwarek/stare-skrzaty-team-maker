@@ -10,18 +10,18 @@ interface BadgeProps {
 }
 
 const COLOR_MAP: Record<BadgeColor, string> = {
-  green: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/40',
-  amber: 'bg-amber-500/15 text-amber-600 dark:text-amber-300 border-amber-500/40',
-  blue: 'bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-500/40',
-  indigo: 'bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border-indigo-500/40',
-  fuchsia: 'bg-fuchsia-500/15 text-fuchsia-700 dark:text-fuchsia-300 border-fuchsia-500/40',
-  purple: 'bg-purple-500/15 text-purple-700 dark:text-purple-300 border-purple-500/40',
-  red: 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/40',
-  slate: 'bg-slate-500/15 text-slate-600 dark:text-slate-300 border-slate-500/35',
+  green: 'bg-primary/15 text-primary border-primary/35',
+  amber: 'bg-secondary-container text-secondary-on-container border-prestige-gold/35',
+  blue: 'bg-tertiary-container text-tertiary-on-container border-tertiary/35',
+  indigo: 'bg-tertiary-container/80 text-tertiary-on-container border-tertiary/30',
+  fuchsia: 'bg-danger-container/80 text-danger-on-container border-danger/30',
+  purple: 'bg-surface-highest text-foreground border-outline-variant',
+  red: 'bg-danger-container text-danger-on-container border-danger/35',
+  slate: 'bg-surface-high text-muted-foreground border-outline-variant/60',
 };
 
 /**
- * Techniczna odznaka w stylu broadcast (zaokrąglenie rounded-md, tabular-nums).
+ * Odznaka techniczna zgodna z Stitch Design System (rounded-md, tabular-nums).
  */
 export function Badge({ children, color = 'slate', className = '' }: BadgeProps) {
   return (
@@ -40,10 +40,10 @@ export function getPositionBadgeColor(position: Position): BadgeColor {
     case 'DEF':
       return 'blue';
     case 'MID':
-      return 'indigo';
-    case 'FWD':
-      return 'fuchsia';
-    case 'UNI':
       return 'green';
+    case 'FWD':
+      return 'red';
+    case 'UNI':
+      return 'slate';
   }
 }

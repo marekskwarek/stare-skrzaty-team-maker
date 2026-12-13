@@ -11,7 +11,7 @@ import { SURFACE_LABELS, type SurfaceType, type Venue } from '../types';
 const SURFACES: SurfaceType[] = ['orlik', 'sztuczna', 'trawa', 'hala'];
 
 const INPUT_CLASS =
-  'w-full min-h-[44px] sm:min-h-[40px] px-3 py-2 text-sm rounded-lg border border-[#CBD5E1] dark:border-[#1E2E68] bg-white dark:bg-[#050A1F]/70 text-foreground placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#38BDF8]';
+  'w-full min-h-[44px] sm:min-h-[40px] px-3 py-2 text-sm rounded-lg border border-outline-variant/60 bg-surface-lowest text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary';
 
 const LABEL_CLASS =
   'block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground mb-1.5';
@@ -97,7 +97,7 @@ export function Venues() {
                 <div className="space-y-3">
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <div className="p-2 rounded-lg bg-blue-600/10 text-[#1D4ED8] dark:bg-[#38BDF8]/15 dark:text-[#38BDF8] border border-blue-500/25 dark:border-[#38BDF8]/30 shrink-0">
+                      <div className="p-2 rounded-lg bg-primary/15 text-primary border border-primary/30 shrink-0">
                         <MapPin className="w-4 h-4" />
                       </div>
                       <div className="min-w-0">
@@ -113,22 +113,22 @@ export function Venues() {
                   </div>
 
                   {venue.notes && (
-                    <p className="text-xs text-muted-foreground bg-slate-50/80 dark:bg-[#050A1F]/60 border border-[#CBD5E1]/70 dark:border-[#1E2E68] rounded-lg p-2.5">
+                    <p className="text-xs text-muted-foreground bg-surface-container/60 dark:bg-surface-lowest/60 border border-outline-variant/50 rounded-lg p-2.5">
                       {venue.notes}
                     </p>
                   )}
                 </div>
 
-                <div className="mt-4 pt-3 border-t border-[#CBD5E1]/70 dark:border-[#1E2E68] flex items-center justify-between">
+                <div className="mt-4 pt-3 border-t border-outline-variant/45 flex items-center justify-between">
                   <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground tabular-nums">
-                    <CalendarDays className="w-3.5 h-3.5 text-[#1D4ED8] dark:text-[#38BDF8]" />
+                    <CalendarDays className="w-3.5 h-3.5 text-primary" />
                     Mecze: <strong className="text-foreground">{matchCount}</strong>
                   </span>
                   <div className="flex items-center gap-1">
                     <button
                       type="button"
                       onClick={() => openEdit(venue)}
-                      className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-lg text-muted-foreground hover:text-[#1D4ED8] dark:hover:text-[#38BDF8] hover:bg-blue-500/10 transition-colors"
+                      className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-lg text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors"
                       title="Edytuj boisko"
                     >
                       <Edit2 className="w-4 h-4" />
@@ -136,7 +136,7 @@ export function Venues() {
                     <button
                       type="button"
                       onClick={() => setDeleteTarget(venue)}
-                      className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-lg text-muted-foreground hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-500/10 transition-colors"
+                      className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-lg text-muted-foreground hover:text-danger hover:bg-danger-container/50 transition-colors"
                       title="Usuń boisko"
                     >
                       <Trash2 className="w-4 h-4" />
@@ -201,11 +201,11 @@ export function Venues() {
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="np. parking, godziny otwarcia, wymagane obuwie..."
-              className="w-full px-3 py-2 text-sm rounded-lg border border-[#CBD5E1] dark:border-[#1E2E68] bg-white dark:bg-[#050A1F]/70 text-foreground placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#38BDF8]"
+              className="w-full px-3 py-2 text-sm rounded-lg border border-outline-variant/60 bg-surface-lowest text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
             />
           </div>
 
-          <div className="pt-3 flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5 border-t border-[#CBD5E1]/70 dark:border-[#1E2E68]">
+          <div className="pt-3 flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5 border-t border-outline-variant/45">
             <Button
               variant="outline"
               onClick={() => setFormOpen(false)}

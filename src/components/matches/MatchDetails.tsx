@@ -25,23 +25,23 @@ export function MatchDetails({ match, onClose, players, venues, seasons }: Match
   return (
     <Modal open={Boolean(match)} onClose={onClose} title="Szczegóły meczu" size="xl">
       <div className="space-y-5">
-        {/* Nagłówek meczu w stylu oprawy stadionowej */}
-        <div className="relative overflow-hidden rounded-xl border border-sky-400/30 bg-gradient-to-br from-[#0E1C59] via-[#0B1333] to-[#050A1F] text-white shadow-md">
-          <div className="h-1 w-full bg-gradient-to-r from-[#2563EB] via-[#38BDF8] to-fuchsia-500" />
+        {/* Nagłówek meczu w stylu Matchday Editorial */}
+        <div className="relative overflow-hidden rounded-xl border border-primary/30 bg-gradient-to-br from-[#131B2E] via-[#0B1326] to-[#060E20] text-[#DAE2FD]">
+          <div className="h-[3px] w-full bg-gradient-to-r from-[#9EE939] via-[#84CC16] to-[#FFB95F]" />
           <div className="p-4 sm:p-5">
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300 mb-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#C1CAB0] mb-4">
               <span className="inline-flex items-center gap-1.5 tabular-nums font-medium">
-                <CalendarDays className="w-4 h-4 text-[#38BDF8]" />
+                <CalendarDays className="w-4 h-4 text-[#9EE939]" />
                 {match.dateTime.replace('T', ' ').slice(0, 16)}
               </span>
               {venue && (
                 <span className="inline-flex items-center gap-1.5">
-                  <MapPin className="w-4 h-4 text-[#38BDF8]" />
+                  <MapPin className="w-4 h-4 text-[#9EE939]" />
                   {venue.name} ({venue.address})
                 </span>
               )}
               {season && (
-                <span className="px-2.5 py-0.5 rounded-md border border-sky-400/35 bg-[#38BDF8]/15 text-[#38BDF8] font-semibold">
+                <span className="px-2.5 py-0.5 rounded-md border border-[#9EE939]/35 bg-[#9EE939]/15 text-[#9EE939] font-semibold">
                   {season.name}
                 </span>
               )}
@@ -87,19 +87,19 @@ export function MatchDetails({ match, onClose, players, venues, seasons }: Match
           {match.teams.map((team, tIdx) => (
             <div
               key={tIdx}
-              className="rounded-xl border border-[#CBD5E1] dark:border-[#1E2E68] bg-slate-50/70 dark:bg-[#050A1F]/55 overflow-hidden"
+              className="rounded-xl border border-outline-variant/60 bg-surface-container/50 dark:bg-surface-lowest/60 overflow-hidden"
             >
               <div className="h-1 w-full" style={{ backgroundColor: team.color }} />
-              <div className="px-3.5 py-2.5 border-b border-[#CBD5E1]/70 dark:border-[#1E2E68] flex items-center gap-2 bg-slate-100/80 dark:bg-[#0B1333]/80">
+              <div className="px-3.5 py-2.5 border-b border-outline-variant/45 flex items-center gap-2 bg-surface-container/80 dark:bg-surface-low">
                 <Shield className="w-4 h-4 shrink-0" style={{ color: team.color }} />
-                <span className="font-heading text-sm font-bold uppercase tracking-wider text-foreground">
+                <span className="font-heading text-base font-bold uppercase tracking-wider text-foreground">
                   {team.name}
                 </span>
-                <span className="ml-auto text-xs font-semibold px-2 py-0.5 rounded-md border border-[#CBD5E1] dark:border-[#1E2E68] bg-white dark:bg-[#050A1F] text-muted-foreground tabular-nums">
+                <span className="ml-auto text-xs font-semibold px-2 py-0.5 rounded-md border border-outline-variant/60 bg-surface-lowest text-muted-foreground tabular-nums">
                   {team.playerIds.length} graczy
                 </span>
               </div>
-              <ul className="divide-y divide-slate-200/70 dark:divide-[#1E2E68]/60 p-2">
+              <ul className="divide-y divide-outline-variant/35 p-2">
                 {team.playerIds.map((pid) => {
                   const p = playerMap.get(pid);
                   return (
@@ -144,7 +144,7 @@ export function MatchDetails({ match, onClose, players, venues, seasons }: Match
                 return (
                   <div
                     key={g.id}
-                    className="flex items-center gap-2.5 px-3 py-2 rounded-lg border border-[#CBD5E1]/80 dark:border-[#1E2E68] bg-slate-50/80 dark:bg-[#050A1F]/60 text-xs"
+                    className="flex items-center gap-2.5 px-3 py-2 rounded-lg border border-outline-variant/50 bg-surface-container/60 dark:bg-surface-lowest/60 text-xs"
                   >
                     <span
                       className="w-2.5 h-2.5 rounded-full shrink-0"
@@ -171,7 +171,7 @@ export function MatchDetails({ match, onClose, players, venues, seasons }: Match
         </div>
 
         {match.notes && (
-          <div className="rounded-lg border border-[#CBD5E1]/80 dark:border-[#1E2E68] bg-slate-50/80 dark:bg-[#050A1F]/60 p-3 text-xs text-muted-foreground">
+          <div className="rounded-lg border border-outline-variant/50 bg-surface-container/60 dark:bg-surface-lowest/60 p-3 text-xs text-muted-foreground">
             <strong className="text-foreground">Notatki:</strong> {match.notes}
           </div>
         )}

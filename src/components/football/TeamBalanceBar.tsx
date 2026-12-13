@@ -8,27 +8,30 @@ interface TeamBalanceBarProps {
   className?: string;
 }
 
-function getBalanceTone(balancePct: number): { bar: string; text: string } {
+function getBalanceTone(balancePct: number): { bar: string; text: string; label: string } {
   if (balancePct >= 90) {
     return {
-      bar: 'bg-gradient-to-r from-emerald-500 to-teal-400',
-      text: 'text-emerald-600 dark:text-emerald-400',
+      bar: 'bg-[#22C55E]',
+      text: 'text-primary',
+      label: 'Optymalny',
     };
   }
   if (balancePct >= 75) {
     return {
-      bar: 'bg-gradient-to-r from-sky-500 to-amber-500',
-      text: 'text-sky-600 dark:text-sky-400',
+      bar: 'bg-[#F59E0B]',
+      text: 'text-secondary',
+      label: 'Umiarkowany',
     };
   }
   return {
-    bar: 'bg-rose-500',
-    text: 'text-rose-600 dark:text-rose-400',
+    bar: 'bg-danger',
+    text: 'text-danger',
+    label: 'Niezbalansowany',
   };
 }
 
 /**
- * Pasek wizualizujący procentowe zbalansowanie wylosowanych drużyn oraz różnicę siły.
+ * Pasek wizualizujący procentowe zbalansowanie wylosowanych drużyn oraz różnicę siły (Stitch Design System).
  */
 export function TeamBalanceBar({ balancePct, diffPct, className = '' }: TeamBalanceBarProps) {
   const clampedBalance = Math.min(100, Math.max(0, balancePct));
@@ -36,16 +39,16 @@ export function TeamBalanceBar({ balancePct, diffPct, className = '' }: TeamBala
   const tone = getBalanceTone(clampedBalance);
 
   return (
-    <div className={`space-y-2 ${className}`}>
+    <div className={`space-y-2.5 ${className}`}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <Scale className="w-4 h-4 text-accent-glow shrink-0" />
-          <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-            Zbalansowanie drużyn
+          <Scale className="w-4 h-4 text-primary shrink-0" />
+          <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+            Balans drużyn • {tone.label}
           </span>
         </div>
         <div className="flex items-baseline gap-2.5">
-          <span className={`font-heading text-lg font-extrabold tabular-nums ${tone.text}`}>
+          <span className={`font-heading text-xl font-extrabold tabular-nums ${tone.text}`}>
             {clampedBalance.toFixed(1)}%
           </span>
           <span className="text-xs text-muted-foreground tabular-nums">
@@ -55,9 +58,9 @@ export function TeamBalanceBar({ balancePct, diffPct, className = '' }: TeamBala
         </div>
       </div>
 
-      <div className="w-full h-2.5 rounded-full bg-slate-200 dark:bg-slate-800/90 overflow-hidden border border-border/60">
+      <div className="w-full h-2.5 rounded-full bg-surface-highest overflow-hidden">
         <div
-          className={`h-full rounded-full transition-all duration-500 ${tone.bar}`}
+          className={`h-full rounded-full transition-all duration-300 ${tone.bar}`}
           style={{ width: `${Math.max(4, clampedBalance)}%` }}
         />
       </div>

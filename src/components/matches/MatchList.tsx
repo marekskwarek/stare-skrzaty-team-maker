@@ -35,7 +35,7 @@ export function MatchList({
 
   if (matches.length === 0) {
     return (
-      <div className="rounded-xl border border-dashed border-[#CBD5E1] dark:border-[#1E2E68] bg-white/60 dark:bg-[#0B1333]/50 p-10 text-center text-sm text-muted-foreground">
+      <div className="rounded-xl border border-dashed border-outline-variant/70 bg-surface-low/60 p-10 text-center text-sm text-muted-foreground">
         Brak meczów spełniających wybrane kryteria.
       </div>
     );
@@ -53,25 +53,25 @@ export function MatchList({
           return (
             <div
               key={match.id}
-              className="rounded-xl border border-[#CBD5E1] dark:border-[#1E2E68] bg-white dark:bg-[#0B1333]/85 dark:backdrop-blur-md p-4 sm:p-5 shadow-sm hover:border-blue-500/40 dark:hover:border-sky-400/40 transition-colors"
+              className="rounded-xl border border-outline-variant/60 dark:border-outline-variant/45 bg-surface-lowest dark:bg-surface-low p-4 sm:p-5 hover:border-primary/50 transition-colors"
             >
               <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                 <div className="space-y-3 min-w-0">
                   <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                     <span className="inline-flex items-center gap-1.5 font-semibold text-foreground tabular-nums">
-                      <CalendarDays className="w-3.5 h-3.5 text-[#1D4ED8] dark:text-[#38BDF8]" />
+                      <CalendarDays className="w-3.5 h-3.5 text-primary" />
                       {formattedDate}
                     </span>
                     {venue && (
                       <span className="inline-flex items-center gap-1">
-                        <MapPin className="w-3.5 h-3.5 text-[#1D4ED8] dark:text-[#38BDF8]" />
+                        <MapPin className="w-3.5 h-3.5 text-primary" />
                         {venue.name}
                       </span>
                     )}
                     {season && <Badge color="slate">{season.name}</Badge>}
                     {mvp && (
                       <Badge color="amber" className="gap-1">
-                        <Trophy className="w-3 h-3 text-amber-500 dark:text-amber-400" />
+                        <Trophy className="w-3 h-3" />
                         MVP: {mvp.firstName} {mvp.lastName}
                       </Badge>
                     )}
@@ -84,13 +84,13 @@ export function MatchList({
                         {idx > 0 && (
                           <span className="font-heading text-muted-foreground font-bold">:</span>
                         )}
-                        <div className="inline-flex items-center gap-2.5 px-3 py-1.5 rounded-lg bg-slate-100/80 dark:bg-[#050A1F]/65 border border-[#CBD5E1]/80 dark:border-[#1E2E68]">
+                        <div className="inline-flex items-center gap-2.5 px-3 py-1.5 rounded-lg bg-surface-container/80 dark:bg-surface-lowest/75 border border-outline-variant/45">
                           <span
                             className="w-2.5 h-2.5 rounded-full shrink-0"
                             style={{ backgroundColor: team.color }}
                           />
                           <span className="text-sm font-semibold text-foreground">{team.name}</span>
-                          <span className="font-heading text-xl sm:text-2xl font-extrabold tabular-nums text-[#1D4ED8] dark:text-[#38BDF8]">
+                          <span className="font-heading text-2xl sm:text-3xl font-extrabold tabular-nums text-primary leading-none">
                             {match.score[idx] ?? 0}
                           </span>
                         </div>
@@ -130,7 +130,7 @@ export function MatchList({
                     onClick={() => setDeleteTarget(match)}
                     aria-label="Usuń mecz"
                   >
-                    <Trash2 className="w-4 h-4 text-rose-500" />
+                    <Trash2 className="w-4 h-4 text-danger" />
                   </Button>
                 </div>
               </div>

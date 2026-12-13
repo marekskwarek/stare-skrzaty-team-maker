@@ -115,8 +115,8 @@ export function Settings() {
         <div
           className={`p-4 rounded-xl border text-sm ${
             feedback.type === 'success'
-              ? 'bg-emerald-500/10 border-emerald-500/35 text-emerald-700 dark:text-emerald-300'
-              : 'bg-rose-500/10 border-rose-500/35 text-rose-700 dark:text-rose-300'
+              ? 'bg-primary/15 border-primary/35 text-primary'
+              : 'bg-danger-container border-danger/35 text-danger-on-container'
           }`}
         >
           {feedback.text}
@@ -127,12 +127,12 @@ export function Settings() {
       <Card
         title="Aplikacja na ekran główny"
         subtitle="Uruchamiaj Stare Skrzaty jednym kliknięciem prosto z pulpitu smartfona"
-        className="border-blue-500/40 dark:border-sky-400/35"
+        className="border-primary/45"
       >
         <div className="space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center gap-3.5 min-w-0">
-              <Logo compact imageClassName="w-12 h-12" />
+              <Logo compact imageClassName="w-16 h-16" />
               <div className="min-w-0">
                 <p className="font-heading text-sm font-bold uppercase tracking-wider text-foreground">
                   Stare Skrzaty — Matchday Manager
@@ -165,11 +165,11 @@ export function Settings() {
           </div>
 
           {showInstallHelp && !isInstalled && (
-            <div className="rounded-lg border border-blue-500/30 dark:border-sky-400/30 bg-blue-600/5 dark:bg-[#050A1F]/70 p-3.5 text-xs text-muted-foreground space-y-2">
+            <div className="rounded-lg border border-primary/35 bg-surface-container/60 dark:bg-surface-lowest/70 p-3.5 text-xs text-muted-foreground space-y-2">
               {isIos ? (
                 <>
                   <p className="font-semibold text-foreground flex items-center gap-1.5">
-                    <Share className="w-3.5 h-3.5 text-[#1D4ED8] dark:text-[#38BDF8]" />
+                    <Share className="w-3.5 h-3.5 text-primary" />
                     Instrukcja dla iPhone / iPad (Safari):
                   </p>
                   <ol className="list-decimal list-inside space-y-1">
@@ -303,7 +303,7 @@ export function Settings() {
                 type="checkbox"
                 checked={replaceOnImport}
                 onChange={(e) => setReplaceOnImport(e.target.checked)}
-                className="w-4 h-4 rounded accent-[#2563EB] dark:accent-[#38BDF8]"
+                className="w-4 h-4 rounded accent-[#416900] dark:accent-[#9EE939]"
               />
               Zastąp obecną listę zawodników (domyślnie dopisuje nowych)
             </label>
@@ -334,25 +334,25 @@ export function Settings() {
             <button
               type="button"
               onClick={() => setTheme('light')}
-              className={`min-h-[48px] p-3.5 rounded-lg border flex items-center gap-3 text-sm font-semibold transition-all ${
+              className={`min-h-[48px] p-3.5 rounded-lg border flex items-center gap-3 text-sm font-semibold transition-colors duration-150 ${
                 theme === 'light'
-                  ? 'border-[#1D4ED8] bg-blue-600/10 text-[#1D4ED8] ring-1 ring-[#1D4ED8]'
-                  : 'border-[#CBD5E1] dark:border-[#1E2E68] text-foreground hover:bg-blue-500/10'
+                  ? 'border-primary bg-primary/12 text-primary ring-1 ring-primary'
+                  : 'border-outline-variant/60 text-foreground hover:bg-surface-container'
               }`}
             >
-              <Sun className="w-4 h-4 text-amber-500 shrink-0" />
+              <Sun className="w-4 h-4 text-[#F59E0B] shrink-0" />
               Tryb jasny
             </button>
             <button
               type="button"
               onClick={() => setTheme('dark')}
-              className={`min-h-[48px] p-3.5 rounded-lg border flex items-center gap-3 text-sm font-semibold transition-all ${
+              className={`min-h-[48px] p-3.5 rounded-lg border flex items-center gap-3 text-sm font-semibold transition-colors duration-150 ${
                 theme === 'dark'
-                  ? 'border-[#38BDF8] bg-[#38BDF8]/15 text-[#38BDF8] ring-1 ring-[#38BDF8]'
-                  : 'border-[#CBD5E1] dark:border-[#1E2E68] text-foreground hover:bg-blue-500/10'
+                  ? 'border-primary bg-primary/12 text-primary ring-1 ring-primary'
+                  : 'border-outline-variant/60 text-foreground hover:bg-surface-container'
               }`}
             >
-              <Moon className="w-4 h-4 text-[#38BDF8] shrink-0" />
+              <Moon className="w-4 h-4 text-primary shrink-0" />
               Tryb ciemny
             </button>
           </div>
@@ -361,22 +361,22 @@ export function Settings() {
 
       {/* Strefa resetu */}
       <Card
-        title="Reset statystyk i dane przykładowe"
+        title="Strefa zagrożenia — Reset statystyk i dane przykładowe"
         subtitle="Reset statystyk usuwa mecze przy pełnym zachowaniu listy zawodników i boisk"
-        className="border-rose-500/35 dark:border-rose-500/35"
+        className="border-danger/45"
       >
         <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3">
           <Button
             variant="outline"
-            className="w-full sm:w-auto min-h-[44px] border-rose-500/50 text-rose-600 hover:bg-rose-500/10 dark:border-rose-500/45 dark:text-rose-400 dark:hover:bg-rose-500/15"
+            className="w-full sm:w-auto min-h-[44px] border-danger/50 text-danger hover:bg-danger-container/50"
             onClick={() => setConfirmReset('current')}
           >
-            <Trash2 className="w-4 h-4 text-rose-500" />
+            <Trash2 className="w-4 h-4" />
             Resetuj statystyki bieżącego sezonu
           </Button>
           <Button
             variant="danger"
-            className="w-full sm:w-auto min-h-[44px] bg-rose-600 hover:bg-rose-700"
+            className="w-full sm:w-auto min-h-[44px]"
             onClick={() => setConfirmReset('all')}
           >
             <Trash2 className="w-4 h-4" />

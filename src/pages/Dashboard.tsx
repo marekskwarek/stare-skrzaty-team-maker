@@ -14,12 +14,13 @@ import { StatCard } from '../components/football';
 import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
+import { Logo } from '../components/ui/Logo';
 import { computePlayerStats, sortMatchesDesc } from '../lib/stats';
 import { useData } from '../store/DataContext';
 
 /**
- * Strona główna (Dashboard) w stylu oprawy UEFA Champions League z kartami KPI,
- * ostatnim meczem, liderami oraz wykresem aktywności.
+ * Strona główna (Dashboard) w stylu Stitch Design System (Matchday Night / Daylight Editorial)
+ * z kartami KPI, ostatnim meczem, liderami oraz wykresem aktywności.
  */
 export function Dashboard() {
   const { data } = useData();
@@ -54,24 +55,30 @@ export function Dashboard() {
 
   return (
     <div className="space-y-6">
-      {/* Baner powitalny w stylu oprawy stadionowej */}
-      <div className="relative overflow-hidden rounded-xl border border-[#CBD5E1] dark:border-sky-400/30 bg-gradient-to-br from-[#0E1C59] via-[#0B1333] to-[#050A1F] text-white shadow-lg">
-        <div className="h-1 w-full bg-gradient-to-r from-[#2563EB] via-[#38BDF8] to-fuchsia-500" />
+      {/* Baner powitalny w stylu Matchday Editorial */}
+      <div className="relative overflow-hidden rounded-xl border border-outline-variant/60 dark:border-primary/25 bg-gradient-to-br from-[#131B2E] via-[#0B1326] to-[#060E20] text-[#DAE2FD] shadow-sm">
+        <div className="h-[3px] w-full bg-gradient-to-r from-[#9EE939] via-[#84CC16] to-[#FFB95F]" />
         <div className="p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="min-w-0">
-            <p className="text-[11px] font-semibold uppercase tracking-widest text-[#38BDF8] mb-1">
-              Centrum meczowe
-            </p>
-            <h1 className="font-heading text-2xl md:text-3xl font-extrabold uppercase tracking-wide text-white">
-              Stare skrzaty team maker
-            </h1>
-            <p className="text-sm text-slate-300 mt-1.5 max-w-2xl">
-              Panel zarządzania kadrą, zbalansowanego losowania drużyn i statystyk meczowych.
-            </p>
+          <div className="flex items-center gap-4 min-w-0">
+            <Logo showText={false} imageClassName="w-16 h-16 hidden sm:block" />
+            <div className="min-w-0">
+              <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#9EE939] mb-1">
+                Centrum meczowe
+              </p>
+              <h1 className="font-heading text-3xl md:text-4xl font-extrabold uppercase tracking-wide text-white leading-none">
+                Stare Skrzaty — Matchday Manager
+              </h1>
+              <p className="text-sm text-[#C1CAB0] mt-2 max-w-2xl">
+                Panel zarządzania kadrą, sprawiedliwego losowania drużyn i statystyk meczowych.
+              </p>
+            </div>
           </div>
           <div className="flex flex-col sm:flex-row gap-2.5 w-full md:w-auto shrink-0">
             <Link to="/losowanie" className="w-full sm:w-auto">
-              <Button variant="primary" className="w-full sm:w-auto">
+              <Button
+                variant="primary"
+                className="w-full sm:w-auto bg-[#9EE939] hover:bg-[#84CC16] text-[#1F3700] border-transparent"
+              >
                 <Shuffle className="w-4 h-4" />
                 Losuj drużyny
               </Button>
@@ -79,7 +86,7 @@ export function Dashboard() {
             <Link to="/mecze" className="w-full sm:w-auto">
               <Button
                 variant="outline"
-                className="w-full sm:w-auto border-sky-400/35 bg-white/10 text-white hover:bg-white/20 dark:bg-white/10 dark:hover:bg-white/20 dark:border-sky-400/35"
+                className="w-full sm:w-auto border-[#424936] bg-[#171F33]/80 text-[#DAE2FD] hover:bg-[#222A3D] hover:border-[#9EE939]/50"
               >
                 <PlusCircle className="w-4 h-4" />
                 Dodaj mecz
@@ -95,28 +102,28 @@ export function Dashboard() {
           title="Zawodnicy"
           value={totalPlayersCount}
           subtitle={`${activePlayersCount} aktywnych w grze`}
-          icon={<Users className="w-5 h-5" />}
-          accent="cyan"
+          icon={<Users className="w-4 h-4" />}
+          accent="lime"
         />
         <StatCard
           title="Rozegrane mecze"
           value={data.matches.length}
           subtitle={`Łącznie bramek: ${totalGoals}`}
-          icon={<CalendarDays className="w-5 h-5" />}
+          icon={<CalendarDays className="w-4 h-4" />}
           accent="blue"
         />
         <StatCard
           title="Najlepszy strzelec"
           value={topScorers[0] ? `${topScorers[0].goals} goli` : 'Brak'}
           subtitle={topScorers[0] ? `${topScorers[0].fullName} („${topScorers[0].nickname}”)` : 'Rozegraj mecz'}
-          icon={<Target className="w-5 h-5" />}
+          icon={<Target className="w-4 h-4" />}
           accent="gradient"
         />
         <StatCard
           title="Lider MVP"
           value={topMvp[0] ? `${topMvp[0].mvpCount}x MVP` : 'Brak'}
           subtitle={topMvp[0] ? `${topMvp[0].fullName} („${topMvp[0].nickname}”)` : 'Rozegraj mecz'}
-          icon={<Trophy className="w-5 h-5" />}
+          icon={<Trophy className="w-4 h-4" />}
           accent="gold"
         />
       </div>
@@ -132,7 +139,7 @@ export function Dashboard() {
           action={
             <Link
               to="/mecze"
-              className="text-xs font-semibold uppercase tracking-wider text-[#1D4ED8] dark:text-[#38BDF8] hover:underline"
+              className="text-xs font-bold uppercase tracking-wider text-primary hover:underline"
             >
               Wszystkie mecze →
             </Link>
@@ -141,8 +148,8 @@ export function Dashboard() {
           {lastMatch ? (
             <div className="space-y-4">
               {lastMatchVenue && (
-                <div className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground bg-slate-100/90 dark:bg-[#050A1F]/70 border border-[#CBD5E1]/80 dark:border-[#1E2E68] px-3 py-1 rounded-md">
-                  <MapPin className="w-3.5 h-3.5 text-[#1D4ED8] dark:text-[#38BDF8]" />
+                <div className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground bg-surface-container border border-outline-variant/50 px-3 py-1 rounded-md">
+                  <MapPin className="w-3.5 h-3.5 text-primary" />
                   {lastMatchVenue.name}
                 </div>
               )}
@@ -151,7 +158,7 @@ export function Dashboard() {
                 {lastMatch.teams.map((team, idx) => (
                   <div
                     key={idx}
-                    className="flex items-center justify-between px-3.5 py-2.5 rounded-lg bg-slate-100/80 dark:bg-[#050A1F]/65 border border-[#CBD5E1]/80 dark:border-[#1E2E68]"
+                    className="flex items-center justify-between px-3.5 py-2.5 rounded-lg bg-surface-container/80 dark:bg-surface-lowest/75 border border-outline-variant/45"
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
                       <span
@@ -165,7 +172,7 @@ export function Dashboard() {
                         ({team.playerIds.length} os.)
                       </span>
                     </div>
-                    <span className="font-heading text-xl md:text-2xl font-extrabold tabular-nums text-[#1D4ED8] dark:text-[#38BDF8]">
+                    <span className="font-heading text-2xl md:text-3xl font-extrabold tabular-nums text-primary leading-none">
                       {lastMatch.score[idx] ?? 0}
                     </span>
                   </div>
@@ -173,9 +180,9 @@ export function Dashboard() {
               </div>
 
               {lastMatchMvp && (
-                <div className="flex items-center justify-between gap-2 rounded-lg bg-amber-500/10 border border-amber-500/35 px-3 py-2 text-xs">
-                  <span className="inline-flex items-center gap-1.5 font-semibold uppercase tracking-wider text-amber-600 dark:text-amber-400">
-                    <Star className="w-3.5 h-3.5 fill-amber-500/30" />
+                <div className="flex items-center justify-between gap-2 rounded-lg bg-secondary-container/70 border border-[#F59E0B]/35 px-3 py-2 text-xs">
+                  <span className="inline-flex items-center gap-1.5 font-bold uppercase tracking-wider text-secondary-on-container">
+                    <Star className="w-3.5 h-3.5 fill-current" />
                     MVP spotkania
                   </span>
                   <Badge color="amber" className="gap-1">
@@ -208,7 +215,7 @@ export function Dashboard() {
           action={
             <Link
               to="/rankingi"
-              className="text-xs font-semibold uppercase tracking-wider text-[#1D4ED8] dark:text-[#38BDF8] hover:underline"
+              className="text-xs font-bold uppercase tracking-wider text-primary hover:underline"
             >
               Ranking →
             </Link>
@@ -217,15 +224,15 @@ export function Dashboard() {
           {topScorers.length === 0 ? (
             <p className="text-sm text-muted-foreground">Brak danych strzeleckich.</p>
           ) : (
-            <ul className="divide-y divide-slate-200/80 dark:divide-[#1E2E68]/70">
+            <ul className="divide-y divide-outline-variant/35">
               {topScorers.map((s, idx) => (
                 <li key={s.playerId} className="py-2.5 flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2.5 min-w-0">
                     <span
                       className={`w-6 h-6 rounded-md text-xs font-bold tabular-nums flex items-center justify-center shrink-0 border ${
                         idx === 0
-                          ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/40'
-                          : 'bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-500/30'
+                          ? 'bg-secondary-container text-secondary-on-container border-[#F59E0B]/45'
+                          : 'bg-surface-high text-primary border-primary/30'
                       }`}
                     >
                       {idx === 0 ? <Trophy className="w-3.5 h-3.5" /> : idx + 1}
@@ -237,7 +244,7 @@ export function Dashboard() {
                       </p>
                     </div>
                   </div>
-                  <Badge color={idx === 0 ? 'amber' : 'blue'}>{s.goals} goli</Badge>
+                  <Badge color={idx === 0 ? 'amber' : 'green'}>{s.goals} goli</Badge>
                 </li>
               ))}
             </ul>
@@ -249,7 +256,7 @@ export function Dashboard() {
           action={
             <Link
               to="/statystyki"
-              className="text-xs font-semibold uppercase tracking-wider text-[#1D4ED8] dark:text-[#38BDF8] hover:underline"
+              className="text-xs font-bold uppercase tracking-wider text-primary hover:underline"
             >
               Statystyki →
             </Link>
@@ -258,15 +265,15 @@ export function Dashboard() {
           {topAssists.length === 0 ? (
             <p className="text-sm text-muted-foreground">Brak danych o asystach.</p>
           ) : (
-            <ul className="divide-y divide-slate-200/80 dark:divide-[#1E2E68]/70">
+            <ul className="divide-y divide-outline-variant/35">
               {topAssists.map((s, idx) => (
                 <li key={s.playerId} className="py-2.5 flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2.5 min-w-0">
                     <span
                       className={`w-6 h-6 rounded-md text-xs font-bold tabular-nums flex items-center justify-center shrink-0 border ${
                         idx === 0
-                          ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/40'
-                          : 'bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border-indigo-500/30'
+                          ? 'bg-secondary-container text-secondary-on-container border-[#F59E0B]/45'
+                          : 'bg-tertiary-container text-tertiary-on-container border-tertiary/30'
                       }`}
                     >
                       {idx === 0 ? <Star className="w-3.5 h-3.5" /> : idx + 1}
@@ -278,7 +285,7 @@ export function Dashboard() {
                       </p>
                     </div>
                   </div>
-                  <Badge color={idx === 0 ? 'amber' : 'indigo'}>{s.assists} as.</Badge>
+                  <Badge color={idx === 0 ? 'amber' : 'blue'}>{s.assists} as.</Badge>
                 </li>
               ))}
             </ul>
@@ -287,11 +294,11 @@ export function Dashboard() {
 
         <Card
           title="Najlepsze MVP"
-          className="border-amber-500/35 dark:border-amber-500/40"
+          className="border-[#F59E0B]/40"
           action={
             <Link
               to="/rankingi"
-              className="inline-flex items-center gap-1 text-xs font-semibold uppercase tracking-wider text-amber-600 dark:text-amber-400 hover:underline"
+              className="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-secondary hover:underline"
             >
               <Trophy className="w-3.5 h-3.5" />
               Ranking →
@@ -301,15 +308,15 @@ export function Dashboard() {
           {topMvp.length === 0 ? (
             <p className="text-sm text-muted-foreground">Brak przyznanych nagród MVP.</p>
           ) : (
-            <ul className="divide-y divide-slate-200/80 dark:divide-[#1E2E68]/70">
+            <ul className="divide-y divide-outline-variant/35">
               {topMvp.map((s, idx) => (
                 <li key={s.playerId} className="py-2.5 flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2.5 min-w-0">
                     <span
                       className={`w-6 h-6 rounded-md text-xs font-bold tabular-nums flex items-center justify-center shrink-0 border ${
                         idx === 0
-                          ? 'bg-amber-500/20 text-amber-600 dark:text-amber-400 border-amber-500/50 shadow-sm shadow-amber-500/20'
-                          : 'bg-amber-500/10 text-amber-600 dark:text-amber-300 border-amber-500/30'
+                          ? 'bg-[#F59E0B] text-[#2A1700] border-[#F59E0B]'
+                          : 'bg-secondary-container text-secondary-on-container border-[#F59E0B]/35'
                       }`}
                     >
                       {idx === 0 ? <Trophy className="w-3.5 h-3.5" /> : idx + 1}

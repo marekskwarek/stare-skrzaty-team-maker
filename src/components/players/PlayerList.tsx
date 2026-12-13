@@ -58,7 +58,7 @@ export function PlayerList({
           <div className="flex items-center gap-2">
             <span
               className={`md:hidden w-2 h-2 rounded-full shrink-0 ${
-                p.active ? 'bg-emerald-400' : 'bg-slate-400'
+                p.active ? 'bg-primary' : 'bg-outline-variant'
               }`}
               title={p.active ? 'Aktywny' : 'Nieaktywny'}
             />
@@ -112,8 +112,8 @@ export function PlayerList({
             title={p.active ? 'Dezaktywuj zawodnika' : 'Aktywuj zawodnika'}
             className={`min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-lg transition-colors ${
               p.active
-                ? 'text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/15'
-                : 'text-muted-foreground hover:text-foreground hover:bg-blue-500/10'
+                ? 'text-primary hover:bg-primary/15'
+                : 'text-muted-foreground hover:text-foreground hover:bg-surface-container'
             }`}
           >
             <Power className="w-4 h-4" />
@@ -122,7 +122,7 @@ export function PlayerList({
             type="button"
             onClick={() => onEdit(p)}
             title="Edytuj zawodnika"
-            className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-lg text-muted-foreground hover:text-[#1D4ED8] dark:hover:text-[#38BDF8] hover:bg-blue-500/10 transition-colors"
+            className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-lg text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors"
           >
             <Edit2 className="w-4 h-4" />
           </button>
@@ -130,7 +130,7 @@ export function PlayerList({
             type="button"
             onClick={() => handleRequestDelete(p)}
             title="Usuń zawodnika"
-            className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-lg text-muted-foreground hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-500/10 transition-colors"
+            className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-lg text-muted-foreground hover:text-danger hover:bg-danger-container/50 transition-colors"
           >
             <Trash2 className="w-4 h-4" />
           </button>
@@ -157,7 +157,7 @@ export function PlayerList({
             <select
               value={posFilter}
               onChange={(e) => setPosFilter(e.target.value as 'ALL' | Position)}
-              className="w-full sm:w-auto min-h-[44px] sm:min-h-[40px] px-3 py-2 text-sm rounded-lg border border-[#CBD5E1] dark:border-[#1E2E68] bg-white dark:bg-[#0B1333]/85 text-foreground focus:outline-none focus:ring-2 focus:ring-[#38BDF8]"
+              className="w-full sm:w-auto min-h-[44px] sm:min-h-[40px] px-3 py-2 text-sm rounded-lg border border-outline-variant/60 bg-surface-lowest text-foreground focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
             >
               <option value="ALL">Wszystkie pozycje</option>
               {(Object.keys(POSITION_LABELS) as Position[]).map((pos) => (
@@ -169,7 +169,7 @@ export function PlayerList({
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value as 'ALL' | 'ACTIVE' | 'INACTIVE')}
-              className="w-full sm:w-auto min-h-[44px] sm:min-h-[40px] px-3 py-2 text-sm rounded-lg border border-[#CBD5E1] dark:border-[#1E2E68] bg-white dark:bg-[#0B1333]/85 text-foreground focus:outline-none focus:ring-2 focus:ring-[#38BDF8]"
+              className="w-full sm:w-auto min-h-[44px] sm:min-h-[40px] px-3 py-2 text-sm rounded-lg border border-outline-variant/60 bg-surface-lowest text-foreground focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
             >
               <option value="ALL">Wszyscy (status)</option>
               <option value="ACTIVE">Tylko aktywni</option>

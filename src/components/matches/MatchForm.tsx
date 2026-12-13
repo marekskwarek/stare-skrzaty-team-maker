@@ -26,7 +26,7 @@ interface MatchFormProps {
 }
 
 const INPUT_CLASS =
-  'w-full min-w-0 min-h-[44px] sm:min-h-[40px] px-3 py-2 text-sm rounded-lg border border-[#CBD5E1] dark:border-[#1E2E68] bg-white dark:bg-[#050A1F]/70 text-foreground placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#38BDF8]';
+  'w-full min-w-0 min-h-[44px] sm:min-h-[40px] px-3 py-2 text-sm rounded-lg border border-outline-variant/60 bg-surface-lowest text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary';
 
 const LABEL_CLASS =
   'block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground mb-1.5';
@@ -235,7 +235,7 @@ export function MatchForm({
     >
       <form onSubmit={handleSubmit} className="space-y-5">
         {error && (
-          <div className="p-3 rounded-lg bg-rose-500/10 border border-rose-500/35 text-xs text-rose-600 dark:text-rose-300">
+          <div className="p-3 rounded-lg bg-danger-container border border-danger/35 text-xs text-danger-on-container">
             {error}
           </div>
         )}
@@ -304,7 +304,7 @@ export function MatchForm({
             <h4 className="font-heading text-xs font-bold uppercase tracking-widest text-foreground">
               Składy drużyn i wynik
             </h4>
-            <label className="flex items-center gap-2.5 min-h-[40px] px-3 py-1.5 rounded-lg border border-[#CBD5E1]/80 dark:border-[#1E2E68] bg-slate-50/70 dark:bg-[#050A1F]/50 text-xs text-muted-foreground cursor-pointer select-none">
+            <label className="flex items-center gap-2.5 min-h-[40px] px-3 py-1.5 rounded-lg border border-outline-variant/60 bg-surface-container/60 dark:bg-surface-lowest/60 text-xs text-muted-foreground cursor-pointer select-none">
               <input
                 type="checkbox"
                 checked={manualScore}
@@ -315,7 +315,7 @@ export function MatchForm({
                     setScoreInputs([...autoScores]);
                   }
                 }}
-                className="w-4 h-4 rounded accent-[#2563EB] dark:accent-[#38BDF8]"
+                className="w-4 h-4 rounded accent-[#416900] dark:accent-[#9EE939]"
               />
               Wpisz wynik ręcznie (domyślnie liczony z goli)
             </label>
@@ -327,7 +327,7 @@ export function MatchForm({
               return (
                 <div
                   key={tIdx}
-                  className="rounded-xl border border-[#CBD5E1] dark:border-[#1E2E68] bg-slate-50/70 dark:bg-[#050A1F]/55 p-3.5 space-y-2.5 min-w-0"
+                  className="rounded-xl border border-outline-variant/60 bg-surface-container/50 dark:bg-surface-lowest/60 p-3.5 space-y-2.5 min-w-0"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2 flex-1 min-w-0">
@@ -343,7 +343,7 @@ export function MatchForm({
                             prev.map((t, i) => (i === tIdx ? { ...t, name: e.target.value } : t)),
                           )
                         }
-                        className="w-full min-w-0 min-h-[40px] px-2.5 py-1 text-sm font-semibold rounded-lg border border-[#CBD5E1] dark:border-[#1E2E68] bg-white dark:bg-[#0B1333]/85 text-foreground focus:outline-none focus:ring-2 focus:ring-[#38BDF8]"
+                        className="w-full min-w-0 min-h-[40px] px-2.5 py-1 text-sm font-semibold rounded-lg border border-outline-variant/60 bg-surface-lowest text-foreground focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
                       />
                     </div>
                     <div className="flex items-center gap-1.5 shrink-0">
@@ -361,10 +361,10 @@ export function MatchForm({
                               ),
                             )
                           }
-                          className="w-16 min-h-[40px] px-2 py-1 text-center font-heading text-base font-extrabold tabular-nums rounded-lg border border-[#1D4ED8] dark:border-[#38BDF8] bg-white dark:bg-[#0B1333] text-foreground focus:outline-none focus:ring-2 focus:ring-[#38BDF8]"
+                          className="w-16 min-h-[40px] px-2 py-1 text-center font-heading text-lg font-extrabold tabular-nums rounded-lg border border-primary bg-surface-lowest text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
                         />
                       ) : (
-                        <span className="min-w-[44px] min-h-[40px] inline-flex items-center justify-center px-2 font-heading text-base font-extrabold tabular-nums rounded-lg bg-blue-600/15 text-[#1D4ED8] dark:bg-[#38BDF8]/15 dark:text-[#38BDF8] border border-blue-500/30 dark:border-[#38BDF8]/35">
+                        <span className="min-w-[44px] min-h-[40px] inline-flex items-center justify-center px-2 font-heading text-lg font-extrabold tabular-nums rounded-lg bg-primary/15 text-primary border border-primary/35">
                           {autoScores[tIdx] ?? 0}
                         </span>
                       )}
@@ -374,7 +374,7 @@ export function MatchForm({
                   <select
                     value=""
                     onChange={(e) => addPlayerToTeam(tIdx, e.target.value)}
-                    className="w-full min-h-[44px] sm:min-h-[38px] px-2.5 py-1.5 text-xs rounded-lg border border-[#CBD5E1] dark:border-[#1E2E68] bg-white dark:bg-[#0B1333]/85 text-foreground focus:outline-none focus:ring-2 focus:ring-[#38BDF8]"
+                    className="w-full min-h-[44px] sm:min-h-[38px] px-2.5 py-1.5 text-xs rounded-lg border border-outline-variant/60 bg-surface-lowest text-foreground focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
                   >
                     <option value="">+ Dodaj zawodnika do drużyny ({team.name})</option>
                     {unassigned.map((p) => (
@@ -395,7 +395,7 @@ export function MatchForm({
                         return (
                           <span
                             key={pid}
-                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs bg-white dark:bg-[#0B1333] border border-[#CBD5E1] dark:border-[#1E2E68] text-foreground"
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs bg-surface-lowest border border-outline-variant/60 text-foreground"
                           >
                             <span>{p ? `${p.firstName} ${p.lastName}` : 'Usunięty'}</span>
                             <button
@@ -418,7 +418,7 @@ export function MatchForm({
         </div>
 
         {/* Bramki i asysty */}
-        <div className="rounded-xl border border-[#CBD5E1] dark:border-[#1E2E68] bg-slate-50/50 dark:bg-[#050A1F]/40 p-3.5 sm:p-4 space-y-3">
+        <div className="rounded-xl border border-outline-variant/60 bg-surface-container/50 dark:bg-surface-lowest/50 p-3.5 sm:p-4 space-y-3">
           <h4 className="font-heading text-xs font-bold uppercase tracking-widest text-foreground">
             Strzelcy bramek i asysty
           </h4>
@@ -430,7 +430,7 @@ export function MatchForm({
                 setGoalScorerId('');
                 setGoalAssistId('');
               }}
-              className="w-full min-h-[44px] sm:min-h-[40px] px-3 py-2 text-xs rounded-lg border border-[#CBD5E1] dark:border-[#1E2E68] bg-white dark:bg-[#0B1333]/85 text-foreground focus:outline-none focus:ring-2 focus:ring-[#38BDF8]"
+              className="w-full min-h-[44px] sm:min-h-[40px] px-3 py-2 text-xs rounded-lg border border-outline-variant/60 bg-surface-lowest text-foreground focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
             >
               {teams.map((t, idx) => (
                 <option key={idx} value={idx}>
@@ -442,7 +442,7 @@ export function MatchForm({
             <select
               value={goalScorerId}
               onChange={(e) => setGoalScorerId(e.target.value)}
-              className="w-full min-h-[44px] sm:min-h-[40px] px-3 py-2 text-xs rounded-lg border border-[#CBD5E1] dark:border-[#1E2E68] bg-white dark:bg-[#0B1333]/85 text-foreground focus:outline-none focus:ring-2 focus:ring-[#38BDF8]"
+              className="w-full min-h-[44px] sm:min-h-[40px] px-3 py-2 text-xs rounded-lg border border-outline-variant/60 bg-surface-lowest text-foreground focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
             >
               <option value="">-- Strzelec bramki --</option>
               {goalTeamPlayers.map((p) => (
@@ -455,7 +455,7 @@ export function MatchForm({
             <select
               value={goalAssistId}
               onChange={(e) => setGoalAssistId(e.target.value)}
-              className="w-full min-h-[44px] sm:min-h-[40px] px-3 py-2 text-xs rounded-lg border border-[#CBD5E1] dark:border-[#1E2E68] bg-white dark:bg-[#0B1333]/85 text-foreground focus:outline-none focus:ring-2 focus:ring-[#38BDF8]"
+              className="w-full min-h-[44px] sm:min-h-[40px] px-3 py-2 text-xs rounded-lg border border-outline-variant/60 bg-surface-lowest text-foreground focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
             >
               <option value="">-- Asysta (opcjonalnie) --</option>
               {goalTeamPlayers
@@ -489,7 +489,7 @@ export function MatchForm({
                 return (
                   <div
                     key={g.id}
-                    className="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs bg-white dark:bg-[#0B1333] border border-[#CBD5E1] dark:border-[#1E2E68] text-foreground"
+                    className="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs bg-surface-lowest border border-outline-variant/60 text-foreground"
                   >
                     <span
                       className="w-2.5 h-2.5 rounded-full shrink-0"
@@ -540,7 +540,7 @@ export function MatchForm({
           </div>
         </div>
 
-        <div className="pt-3 flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5 border-t border-[#CBD5E1]/70 dark:border-[#1E2E68]">
+        <div className="pt-3 flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5 border-t border-outline-variant/45">
           <Button variant="outline" onClick={onClose} className="w-full sm:w-auto min-h-[44px]">
             Anuluj
           </Button>

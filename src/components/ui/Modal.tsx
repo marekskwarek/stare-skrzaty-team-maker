@@ -16,7 +16,7 @@ const SIZE_CLASSES = {
 };
 
 /**
- * Responsywne okno modalne z efektem szkła i zamykaniem klawiszem Escape oraz kliknięciem tła.
+ * Responsywne okno modalne zgodne z Stitch Design System.
  */
 export function Modal({ open, onClose, title, children, size = 'lg' }: ModalProps) {
   useEffect(() => {
@@ -32,27 +32,23 @@ export function Modal({ open, onClose, title, children, size = 'lg' }: ModalProp
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-[#050A1F]/75 backdrop-blur-md overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-[#060E20]/80 backdrop-blur-md overflow-y-auto"
       role="dialog"
       aria-modal="true"
     >
+      <div className="fixed inset-0" onClick={onClose} aria-hidden="true" />
       <div
-        className="fixed inset-0"
-        onClick={onClose}
-        aria-hidden="true"
-      />
-      <div
-        className={`relative z-10 w-[95vw] sm:w-full ${SIZE_CLASSES[size]} max-h-[90vh] overflow-y-auto rounded-xl border border-[#CBD5E1] dark:border-[#1E2E68] bg-white dark:bg-[#0B1333]/95 dark:backdrop-blur-xl shadow-2xl flex flex-col`}
+        className={`relative z-10 w-[95vw] sm:w-full ${SIZE_CLASSES[size]} max-h-[90vh] overflow-y-auto rounded-xl border border-outline-variant/60 dark:border-outline-variant/50 bg-surface-lowest dark:bg-surface-low shadow-2xl flex flex-col`}
       >
-        <div className="h-0.5 w-full bg-gradient-to-r from-[#2563EB] via-[#38BDF8] to-indigo-500 shrink-0" />
-        <div className="flex items-center justify-between gap-3 px-4 sm:px-5 py-3.5 border-b border-[#CBD5E1]/80 dark:border-[#1E2E68] shrink-0">
-          <h3 className="font-heading text-base md:text-lg font-bold uppercase tracking-wider text-foreground truncate">
+        <div className="h-[2px] w-full bg-gradient-to-r from-[#416900] via-[#84CC16] to-[#FFB95F] dark:from-[#9EE939] dark:via-[#84CC16] dark:to-[#FFB95F] shrink-0" />
+        <div className="flex items-center justify-between gap-3 px-4 sm:px-5 py-3.5 border-b border-outline-variant/50 dark:border-outline-variant/35 shrink-0">
+          <h3 className="font-heading text-lg md:text-xl font-bold uppercase tracking-wide text-foreground truncate">
             {title}
           </h3>
           <button
             type="button"
             onClick={onClose}
-            className="min-h-[44px] min-w-[44px] sm:min-h-[36px] sm:min-w-[36px] inline-flex items-center justify-center rounded-lg text-muted-foreground hover:text-foreground hover:bg-blue-500/10 transition-colors shrink-0"
+            className="min-h-[44px] min-w-[44px] sm:min-h-[36px] sm:min-w-[36px] inline-flex items-center justify-center rounded-lg text-muted-foreground hover:text-foreground hover:bg-surface-container transition-colors shrink-0"
             aria-label="Zamknij"
           >
             <X className="w-5 h-5" />

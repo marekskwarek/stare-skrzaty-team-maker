@@ -61,7 +61,7 @@ export function ActivityChart({ matches }: ActivityChartProps) {
       x: {
         ticks: {
           color: chartTheme.tickColor,
-          font: { size: 11, family: 'Inter, system-ui, sans-serif' },
+          font: { size: 11, family: 'Instrument Sans, system-ui, sans-serif' },
         },
         grid: { display: false },
       },
@@ -69,7 +69,7 @@ export function ActivityChart({ matches }: ActivityChartProps) {
         beginAtZero: true,
         ticks: {
           color: chartTheme.tickColor,
-          font: { size: 11, family: 'Inter, system-ui, sans-serif' },
+          font: { size: 11, family: 'Instrument Sans, system-ui, sans-serif' },
           stepSize: 1,
           precision: 0,
         },

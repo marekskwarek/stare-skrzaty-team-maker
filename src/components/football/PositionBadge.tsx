@@ -8,15 +8,15 @@ interface PositionBadgeProps {
 }
 
 const POSITION_STYLES: Record<Position, string> = {
-  GK: 'bg-amber-500/15 text-amber-600 dark:text-amber-300 border-amber-500/40',
-  DEF: 'bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-500/40',
-  MID: 'bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border-indigo-500/40',
-  FWD: 'bg-fuchsia-500/15 text-fuchsia-700 dark:text-fuchsia-300 border-fuchsia-500/40',
-  UNI: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/40',
+  GK: 'bg-secondary-container text-secondary-on-container border-prestige-gold/30',
+  DEF: 'bg-tertiary-container text-tertiary-on-container border-tertiary/30',
+  MID: 'bg-surface-highest text-primary border-primary/35',
+  FWD: 'bg-danger-container text-danger-on-container border-danger/35',
+  UNI: 'bg-surface-high text-foreground border-outline-variant/70',
 };
 
 /**
- * Odznaka pozycji piłkarskiej zgodna z paletą semantyczną DESIGN_SYSTEM.md.
+ * Odznaka pozycji piłkarskiej zgodna z paletą semantyczną Stitch Design System.
  */
 export function PositionBadge({ position, short = false, className = '' }: PositionBadgeProps) {
   return (

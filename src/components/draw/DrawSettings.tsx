@@ -35,7 +35,7 @@ const MODE_OPTIONS: Array<{ value: DrawMode; label: string; desc: string }> = [
 ];
 
 /**
- * Panel konfiguracji losowania i wyboru obecnych zawodników w stylu oprawy UCL + RWD.
+ * Panel konfiguracji losowania i wyboru obecnych zawodników zgodny z Stitch Design System + RWD.
  */
 export function DrawSettings({
   players,
@@ -85,7 +85,7 @@ export function DrawSettings({
       <Card title="Parametry losowania" subtitle="Wybierz liczbę drużyn i algorytm przydziału">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
           <div className="lg:col-span-4 space-y-2">
-            <label className="block text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
+            <label className="block text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
               Liczba drużyn
             </label>
             <div className="grid grid-cols-3 gap-2">
@@ -94,10 +94,10 @@ export function DrawSettings({
                   key={count}
                   type="button"
                   onClick={() => onChangeTeamCount(count)}
-                  className={`min-h-[44px] py-2.5 px-3 rounded-lg border font-heading text-xs sm:text-sm font-bold uppercase tracking-wider tabular-nums transition-all ${
+                  className={`min-h-[44px] py-2.5 px-3 rounded-lg border font-heading text-sm font-bold uppercase tracking-wider tabular-nums transition-colors duration-150 ${
                     teamCount === count
-                      ? 'bg-[#1D4ED8] dark:bg-[#2563EB] text-white border-blue-500 shadow-sm dark:shadow-[0_0_16px_rgba(37,99,235,0.35)]'
-                      : 'bg-white dark:bg-[#050A1F]/65 text-foreground border-[#CBD5E1] dark:border-[#1E2E68] hover:border-blue-500/40 dark:hover:border-[#38BDF8]/45'
+                      ? 'bg-primary text-primary-foreground border-primary shadow-sm'
+                      : 'bg-surface-container/60 dark:bg-surface-lowest/70 text-foreground border-outline-variant/60 hover:border-primary/50'
                   }`}
                 >
                   {count} drużyny
@@ -110,7 +110,7 @@ export function DrawSettings({
           </div>
 
           <div className="lg:col-span-8 space-y-2">
-            <label className="block text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
+            <label className="block text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
               Tryb tworzenia składów
             </label>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
@@ -119,13 +119,13 @@ export function DrawSettings({
                   key={opt.value}
                   type="button"
                   onClick={() => onChangeMode(opt.value)}
-                  className={`min-h-[44px] p-3.5 rounded-lg border text-left transition-all ${
+                  className={`min-h-[44px] p-3.5 rounded-lg border text-left transition-colors duration-150 ${
                     mode === opt.value
-                      ? 'bg-blue-600/10 dark:bg-[#38BDF8]/12 border-[#1D4ED8] dark:border-[#38BDF8] ring-1 ring-[#1D4ED8] dark:ring-[#38BDF8]'
-                      : 'bg-white dark:bg-[#050A1F]/65 border-[#CBD5E1] dark:border-[#1E2E68] hover:border-blue-500/40 dark:hover:border-[#38BDF8]/45'
+                      ? 'bg-primary/12 border-primary ring-1 ring-primary'
+                      : 'bg-surface-container/60 dark:bg-surface-lowest/70 border-outline-variant/60 hover:border-primary/50'
                   }`}
                 >
-                  <div className="font-heading text-xs sm:text-sm font-bold text-foreground">
+                  <div className="font-heading text-base font-bold uppercase tracking-wide text-foreground">
                     {opt.label}
                   </div>
                   <div className="text-[11px] text-muted-foreground mt-1 leading-snug">
@@ -158,13 +158,13 @@ export function DrawSettings({
       >
         <div className="space-y-3">
           <div className="relative w-full sm:max-w-sm">
-            <Search className="w-4 h-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-4 h-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Filtruj zawodników..."
-              className="min-h-[44px] sm:min-h-[40px] w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-[#CBD5E1] dark:border-[#1E2E68] bg-white dark:bg-[#050A1F]/70 text-foreground placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#38BDF8]"
+              className="min-h-[44px] sm:min-h-[40px] w-full pl-10 pr-3.5 py-2 text-sm rounded-lg border border-outline-variant/60 bg-surface-lowest text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
             />
           </div>
 
@@ -176,15 +176,15 @@ export function DrawSettings({
                   key={p.id}
                   type="button"
                   onClick={() => togglePlayer(p.id)}
-                  className={`min-h-[48px] flex items-center justify-between gap-2 p-2.5 rounded-lg border text-left transition-all ${
+                  className={`min-h-[48px] flex items-center justify-between gap-2 p-2.5 rounded-lg border text-left transition-colors duration-150 ${
                     checked
-                      ? 'bg-blue-600/10 dark:bg-[#38BDF8]/12 border-blue-500/45 dark:border-[#38BDF8]/50'
-                      : 'bg-white dark:bg-[#050A1F]/55 border-[#CBD5E1]/80 dark:border-[#1E2E68] opacity-75 hover:opacity-100'
+                      ? 'bg-primary/12 border-primary/55'
+                      : 'bg-surface-container/50 dark:bg-surface-lowest/60 border-outline-variant/45 opacity-75 hover:opacity-100'
                   }`}
                 >
                   <div className="flex items-center gap-2 min-w-0">
                     {checked ? (
-                      <CheckSquare className="w-4 h-4 text-[#1D4ED8] dark:text-[#38BDF8] shrink-0" />
+                      <CheckSquare className="w-4 h-4 text-primary shrink-0" />
                     ) : (
                       <Square className="w-4 h-4 text-muted-foreground shrink-0" />
                     )}
@@ -206,11 +206,11 @@ export function DrawSettings({
             })}
           </div>
 
-          <div className="pt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-[#CBD5E1]/70 dark:border-[#1E2E68]">
+          <div className="pt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-outline-variant/45">
             <div className="flex items-center gap-2 text-xs text-muted-foreground tabular-nums">
-              <Users className="w-4 h-4 text-[#1D4ED8] dark:text-[#38BDF8] shrink-0" />
+              <Users className="w-4 h-4 text-primary shrink-0" />
               {selectedPlayers.length < teamCount ? (
-                <span className="text-amber-600 dark:text-amber-400 font-medium">
+                <span className="text-secondary font-semibold">
                   Wybierz co najmniej {teamCount} zawodników, aby utworzyć {teamCount} drużyny.
                 </span>
               ) : (

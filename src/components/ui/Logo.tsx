@@ -9,10 +9,10 @@ interface LogoProps {
 }
 
 const CREST_BASE_CLASSES =
-  'rounded-xl object-contain bg-[#050A1F] ring-1 ring-sky-400/25 shadow-lg shadow-blue-950/50 shrink-0';
+  'rounded-xl object-contain bg-[#060E20] ring-1 ring-sky-400/25 shadow-lg shadow-blue-950/40 shrink-0';
 
 /**
- * Logo aplikacji "Stare Skrzaty — Matchday Manager" oparte na herbie /logo.png.
+ * Oficjalne logo aplikacji "Stare Skrzaty — Matchday Manager" oparte na herbie /logo.png.
  */
 export function Logo({
   compact = false,
@@ -48,10 +48,10 @@ export function Logo({
         className={`w-12 h-12 ${CREST_BASE_CLASSES} ${imageClassName}`}
       />
       <div className="min-w-0">
-        <p className="font-heading font-extrabold uppercase tracking-wider text-sm leading-tight text-foreground truncate">
+        <p className="font-heading font-extrabold uppercase tracking-wider text-lg leading-none text-foreground truncate">
           STARE SKRZATY
         </p>
-        <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-sky-500 dark:text-sky-400 truncate mt-0.5">
+        <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-primary truncate mt-1">
           MATCHDAY MANAGER
         </p>
       </div>

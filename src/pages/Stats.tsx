@@ -100,7 +100,7 @@ export function Stats() {
       label: 'G+A',
       align: 'center',
       sortValue: (s) => s.canadianPoints,
-      render: (s) => <Badge color="blue">{s.canadianPoints}</Badge>,
+      render: (s) => <Badge color="green">{s.canadianPoints}</Badge>,
     },
     {
       key: 'mvp',
@@ -138,7 +138,7 @@ export function Stats() {
         <select
           value={seasonId}
           onChange={(e) => handleSeasonChange(e.target.value)}
-          className="w-full sm:w-auto min-h-[44px] sm:min-h-[40px] px-3.5 py-2 text-sm rounded-lg border border-[#CBD5E1] dark:border-[#1E2E68] bg-white dark:bg-[#0B1333]/85 text-foreground focus:outline-none focus:ring-2 focus:ring-[#38BDF8]"
+          className="w-full sm:w-auto min-h-[44px] sm:min-h-[40px] px-3.5 py-2 text-sm rounded-lg border border-outline-variant/60 bg-surface-lowest text-foreground focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
         >
           <option value="all">Wszystkie sezony łącznie</option>
           {data.seasons.map((s) => (

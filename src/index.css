@@ -2,30 +2,94 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Paleta kolorów zgodna z DESIGN_SYSTEM.md (UEFA Champions League Broadcast) */
+/* Stare Skrzaty — Matchday Manager Design System (Stitch) */
 :root {
-  --background: #F1F5F9;
+  --background: #FAF8FF;
+  --foreground: #131B2E;
+  --surface: #FAF8FF;
+  --surface-dim: #EAEDFF;
+  --surface-bright: #FFFFFF;
+  --surface-container-lowest: #FFFFFF;
+  --surface-container-low: #F2F3FF;
+  --surface-container: #EAEDFF;
+  --surface-container-high: #E2E7FF;
+  --surface-container-highest: #DAE2FD;
+  --on-surface: #131B2E;
+  --on-surface-variant: #424936;
+  --outline: #727A64;
+  --outline-variant: #C1CAB0;
+
+  --primary: #416900;
+  --on-primary: #FFFFFF;
+  --primary-container: #84CC16;
+  --on-primary-container: #1F3700;
+
+  --secondary: #855300;
+  --on-secondary: #FFFFFF;
+  --secondary-container: #FFDDB8;
+  --on-secondary-container: #472A00;
+
+  --tertiary: #0369A1;
+  --on-tertiary: #FFFFFF;
+  --tertiary-container: #E0F2FE;
+  --on-tertiary-container: #0C4A6E;
+
+  --error: #BA1A1A;
+  --on-error: #FFFFFF;
+  --error-container: #FFDAD6;
+  --on-error-container: #93000A;
+
   --card: #FFFFFF;
-  --border: #CBD5E1;
-  --foreground: #060B26;
-  --muted-foreground: #475569;
-  --primary: #1D4ED8;
-  --primary-hover: #1E40AF;
-  --accent-glow: #38BDF8;
-  --trophy-gold: #F59E0B;
+  --border: #C1CAB0;
+  --muted-foreground: #424936;
+  --primary-hover: #355600;
+  --accent-glow: #416900;
+  --trophy-gold: #855300;
 }
 
-/* Tryb ciemny — Flagowy "Starball Night" */
+/* Tryb ciemny — Flagowy "Matchday Night" */
 .dark {
-  --background: #050A1F;
-  --card: #0B1333;
-  --border: #1E2E68;
-  --foreground: #F8FAFC;
-  --muted-foreground: #94A3B8;
-  --primary: #2563EB;
-  --primary-hover: #1D4ED8;
-  --accent-glow: #38BDF8;
-  --trophy-gold: #F59E0B;
+  --background: #0B1326;
+  --foreground: #DAE2FD;
+  --surface: #0B1326;
+  --surface-dim: #060E20;
+  --surface-bright: #31394D;
+  --surface-container-lowest: #060E20;
+  --surface-container-low: #131B2E;
+  --surface-container: #171F33;
+  --surface-container-high: #222A3D;
+  --surface-container-highest: #2D3449;
+  --on-surface: #DAE2FD;
+  --on-surface-variant: #C1CAB0;
+  --outline: #8B947D;
+  --outline-variant: #424936;
+
+  --primary: #9EE939;
+  --on-primary: #1F3700;
+  --primary-container: #84CC16;
+  --on-primary-container: #102000;
+
+  --secondary: #FFB95F;
+  --on-secondary: #472A00;
+  --secondary-container: #653E00;
+  --on-secondary-container: #FFDDB8;
+
+  --tertiary: #38BDF8;
+  --on-tertiary: #082F49;
+  --tertiary-container: #0C4A6E;
+  --on-tertiary-container: #E0F2FE;
+
+  --error: #FFB4AB;
+  --on-error: #690005;
+  --error-container: #93000A;
+  --on-error-container: #FFDAD6;
+
+  --card: #131B2E;
+  --border: #424936;
+  --muted-foreground: #C1CAB0;
+  --primary-hover: #84CC16;
+  --accent-glow: #9EE939;
+  --trophy-gold: #FFB95F;
 }
 
 @layer base {
@@ -38,7 +102,7 @@
   }
 
   body {
-    font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-family: 'Instrument Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     background-color: var(--background);
     color: var(--foreground);
     min-height: 100vh;
@@ -46,14 +110,17 @@
   }
 
   .dark body {
-    background-color: #050A1F;
-    background-image: radial-gradient(ellipse at top, #0E1C59 0%, #050A1F 60%);
+    background-color: #0B1326;
+    background-image:
+      radial-gradient(ellipse 75% 45% at 50% -10%, rgba(158, 233, 57, 0.07) 0%, transparent 65%),
+      radial-gradient(ellipse 60% 40% at 85% 0%, rgba(56, 189, 248, 0.05) 0%, transparent 60%);
     background-attachment: fixed;
   }
 
   h1,
   h2,
   h3 {
-    font-family: Montserrat, Inter, system-ui, sans-serif;
+    font-family: 'Sofia Sans Condensed', 'Instrument Sans', system-ui, sans-serif;
+    letter-spacing: -0.01em;
   }
 }

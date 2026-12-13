@@ -26,7 +26,7 @@ interface DataTableProps<T> {
 }
 
 /**
- * Generyczna tabela w stylu transmisji UEFA z responsywnym przewijaniem, filtrowaniem i sortowaniem.
+ * Generyczna tabela danych z filtrowaniem, sortowaniem i pełnym RWD (Stitch Design System).
  */
 export function DataTable<T>({
   data,
@@ -83,13 +83,13 @@ export function DataTable<T>({
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           {searchFilter && (
             <div className="relative flex-1 w-full sm:max-w-md">
-              <Search className="w-4 h-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Search className="w-4 h-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={searchPlaceholder}
-                className="min-h-[44px] sm:min-h-[40px] w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-[#CBD5E1] dark:border-[#1E2E68] bg-white dark:bg-[#0B1333]/85 text-foreground placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#38BDF8]"
+                className="min-h-[44px] sm:min-h-[40px] w-full pl-10 pr-3.5 py-2 text-sm rounded-lg border border-outline-variant/60 dark:border-outline-variant/50 bg-surface-lowest dark:bg-surface-lowest text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
               />
             </div>
           )}
@@ -101,11 +101,11 @@ export function DataTable<T>({
         </div>
       )}
 
-      <div className="rounded-xl border border-[#CBD5E1] dark:border-[#1E2E68] bg-white dark:bg-[#0B1333]/85 dark:backdrop-blur-md shadow-sm overflow-hidden">
+      <div className="rounded-xl border border-outline-variant/60 dark:border-outline-variant/45 bg-surface-lowest dark:bg-surface-low overflow-hidden">
         <div className="w-full overflow-x-auto">
           <table className="w-full text-left border-collapse text-sm tabular-nums">
             <thead>
-              <tr className="border-b border-[#CBD5E1] dark:border-[#1E2E68] bg-slate-100/90 dark:bg-[#050A1F]/65 text-xs uppercase tracking-wider text-muted-foreground">
+              <tr className="border-b border-outline-variant/50 dark:border-outline-variant/40 bg-surface-container/70 dark:bg-surface-lowest/70 text-[11px] uppercase tracking-wider text-muted-foreground">
                 {columns.map((col) => {
                   const sortable = Boolean(col.sortValue);
                   const active = sortKey === col.key;
@@ -120,22 +120,22 @@ export function DataTable<T>({
                   return (
                     <th
                       key={col.key}
-                      className={`py-2.5 px-4 font-heading font-bold ${responsiveClass} ${col.className ?? ''}`}
+                      className={`py-3 px-4 font-bold ${responsiveClass} ${col.className ?? ''}`}
                     >
                       {sortable ? (
                         <button
                           type="button"
                           onClick={() => handleSort(col)}
-                          className={`inline-flex items-center gap-1.5 hover:text-[#1D4ED8] dark:hover:text-[#38BDF8] transition-colors w-full ${
-                            active ? 'text-[#1D4ED8] dark:text-[#38BDF8]' : ''
+                          className={`inline-flex items-center gap-1.5 hover:text-primary transition-colors w-full ${
+                            active ? 'text-primary' : ''
                           } ${alignClass}`}
                         >
                           <span>{col.label}</span>
                           {active ? (
                             sortDir === 'asc' ? (
-                              <ArrowUp className="w-3.5 h-3.5 text-[#1D4ED8] dark:text-[#38BDF8] shrink-0" />
+                              <ArrowUp className="w-3.5 h-3.5 text-primary shrink-0" />
                             ) : (
-                              <ArrowDown className="w-3.5 h-3.5 text-[#1D4ED8] dark:text-[#38BDF8] shrink-0" />
+                              <ArrowDown className="w-3.5 h-3.5 text-primary shrink-0" />
                             )
                           ) : (
                             <ArrowUpDown className="w-3.5 h-3.5 opacity-40 shrink-0" />
@@ -149,7 +149,7 @@ export function DataTable<T>({
                 })}
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200/80 dark:divide-[#1E2E68]/70">
+            <tbody className="divide-y divide-outline-variant/35 dark:divide-outline-variant/30">
               {filteredAndSorted.length === 0 ? (
                 <tr>
                   <td colSpan={columns.length} className="px-4 py-10 text-center text-muted-foreground">
@@ -161,7 +161,7 @@ export function DataTable<T>({
                   <tr
                     key={keyExtractor(row)}
                     onClick={onRowClick ? () => onRowClick(row) : undefined}
-                    className={`hover:bg-blue-500/10 transition-colors ${
+                    className={`hover:bg-primary/5 dark:hover:bg-surface-container/70 transition-colors ${
                       onRowClick ? 'cursor-pointer' : ''
                     }`}
                   >
@@ -176,7 +176,7 @@ export function DataTable<T>({
                       return (
                         <td
                           key={col.key}
-                          className={`py-2.5 px-4 text-foreground tabular-nums ${alignClass} ${responsiveClass} ${col.className ?? ''}`}
+                          className={`py-3 px-4 text-foreground tabular-nums ${alignClass} ${responsiveClass} ${col.className ?? ''}`}
                         >
                           {col.render(row)}
                         </td>

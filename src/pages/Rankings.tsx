@@ -145,7 +145,7 @@ export function Rankings() {
         <select
           value={seasonId}
           onChange={(e) => setSeasonId(e.target.value)}
-          className="w-full sm:w-auto min-h-[44px] sm:min-h-[40px] px-3.5 py-2 text-sm rounded-lg border border-[#CBD5E1] dark:border-[#1E2E68] bg-white dark:bg-[#0B1333]/85 text-foreground focus:outline-none focus:ring-2 focus:ring-[#38BDF8]"
+          className="w-full sm:w-auto min-h-[44px] sm:min-h-[40px] px-3.5 py-2 text-sm rounded-lg border border-outline-variant/60 bg-surface-lowest text-foreground focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
         >
           <option value="all">Wszystkie sezony łącznie</option>
           {data.seasons.map((s) => (
@@ -166,10 +166,10 @@ export function Rankings() {
                 key={id}
                 type="button"
                 onClick={() => setActiveTab(id)}
-                className={`inline-flex items-center gap-2 min-h-[44px] sm:min-h-[40px] px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold border whitespace-nowrap transition-all ${
+                className={`inline-flex items-center gap-2 min-h-[44px] sm:min-h-[40px] px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold border whitespace-nowrap transition-colors duration-150 ${
                   active
-                    ? 'bg-[#1D4ED8] dark:bg-[#2563EB] text-white border-blue-500 shadow-sm dark:shadow-[0_0_16px_rgba(37,99,235,0.3)]'
-                    : 'bg-white dark:bg-[#0B1333]/85 text-muted-foreground border-[#CBD5E1] dark:border-[#1E2E68] hover:border-blue-500/40 dark:hover:border-[#38BDF8]/45 hover:text-foreground'
+                    ? 'bg-primary text-primary-foreground border-primary shadow-sm'
+                    : 'bg-surface-lowest dark:bg-surface-low text-muted-foreground border-outline-variant/60 hover:border-primary/50 hover:text-foreground'
                 }`}
               >
                 <Icon className="w-4 h-4 shrink-0" />
@@ -180,11 +180,63 @@ export function Rankings() {
         </div>
       </div>
 
+      {/* Podium TOP 3 */}
+      {rankedRows.length > 0 && (
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-4">
+          {rankedRows.slice(0, 3).map((row, idx) => {
+            const rank = idx + 1;
+            const podiumCardClass =
+              rank === 1
+                ? 'border-[#F59E0B]/55 bg-secondary-container/25 dark:bg-surface-low'
+                : rank === 2
+                  ? 'border-slate-400/45 bg-surface-lowest dark:bg-surface-low'
+                  : 'border-orange-500/40 bg-surface-lowest dark:bg-surface-low';
+            const metricValue =
+              activeTab === 'canadian'
+                ? `${row.canadianPoints} pkt (${row.goals}G + ${row.assists}A)`
+                : activeTab === 'scorers'
+                  ? `${row.goals} goli`
+                  : activeTab === 'mvp'
+                    ? `${row.mvpCount}x MVP`
+                    : activeTab === 'winRate'
+                      ? `${row.winRate.toFixed(1)}%`
+                      : `${row.matches} meczów`;
+            return (
+              <div
+                key={row.playerId}
+                className={`rounded-xl border p-4 flex items-center justify-between gap-3 ${podiumCardClass}`}
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <MedalBadge rank={rank} />
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5">
+                      <p className="font-heading text-lg font-extrabold uppercase tracking-wide text-foreground truncate leading-tight">
+                        {row.fullName}
+                      </p>
+                      <PositionBadge position={row.position} short className="px-1.5 py-0 text-[10px]" />
+                    </div>
+                    <p className="text-xs text-muted-foreground truncate">„{row.nickname}”</p>
+                    <p
+                      className={`mt-1 font-heading text-base font-extrabold tabular-nums ${
+                        rank === 1 ? 'text-secondary' : 'text-primary'
+                      }`}
+                    >
+                      {metricValue}
+                    </p>
+                  </div>
+                </div>
+                <SkillBadge skill={row.skill} />
+              </div>
+            );
+          })}
+        </div>
+      )}
+
       <Card title={activeMeta.label} subtitle={activeMeta.description} noPadding>
         <div className="w-full overflow-x-auto">
           <table className="w-full text-left border-collapse text-sm tabular-nums">
             <thead>
-              <tr className="border-b border-[#CBD5E1] dark:border-[#1E2E68] bg-slate-100/90 dark:bg-[#050A1F]/65 text-xs uppercase tracking-wider text-muted-foreground font-heading">
+              <tr className="border-b border-outline-variant/50 bg-surface-container/70 dark:bg-surface-lowest/70 text-[11px] uppercase tracking-wider text-muted-foreground">
                 <th className="py-2.5 px-4 w-14">Poz.</th>
                 <th className="py-2.5 px-4">Zawodnik</th>
                 <th className="py-2.5 px-4 text-center hidden md:table-cell">Ocena</th>
@@ -197,7 +249,7 @@ export function Rankings() {
                 <th className="py-2.5 px-4 text-right">Skut. %</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200/80 dark:divide-[#1E2E68]/70">
+            <tbody className="divide-y divide-outline-variant/35">
               {rankedRows.length === 0 ? (
                 <tr>
                   <td colSpan={10} className="px-4 py-10 text-center text-muted-foreground">
@@ -210,7 +262,7 @@ export function Rankings() {
                   return (
                     <tr
                       key={row.playerId}
-                      className={`hover:bg-blue-500/10 transition-colors ${getPodiumRowClass(rank)}`}
+                      className={`hover:bg-primary/5 dark:hover:bg-surface-container/70 transition-colors ${getPodiumRowClass(rank)}`}
                     >
                       <td className="py-2.5 px-4">
                         <MedalBadge rank={rank} />
@@ -246,7 +298,7 @@ export function Rankings() {
                       <td className="py-2.5 px-4 text-center font-bold">{row.goals}</td>
                       <td className="py-2.5 px-4 text-center hidden sm:table-cell">{row.assists}</td>
                       <td className="py-2.5 px-4 text-center">
-                        <Badge color={rank === 1 ? 'amber' : 'blue'}>{row.canadianPoints}</Badge>
+                        <Badge color={rank === 1 ? 'amber' : 'green'}>{row.canadianPoints}</Badge>
                       </td>
                       <td className="py-2.5 px-4 text-center">
                         {row.mvpCount > 0 ? (

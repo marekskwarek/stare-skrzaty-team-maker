@@ -28,8 +28,8 @@ export function ConfirmDialog({
 }: ConfirmDialogProps) {
   const iconTone =
     variant === 'danger'
-      ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/35'
-      : 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/35';
+      ? 'bg-danger-container text-danger-on-container border-danger/35'
+      : 'bg-secondary-container text-secondary-on-container border-prestige-gold/35';
 
   return (
     <Modal open={open} onClose={onClose} title={title} size="md">

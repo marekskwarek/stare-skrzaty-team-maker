@@ -1,3 +1,5 @@
+import { Crown } from 'lucide-react';
+
 interface SkillBadgeProps {
   /** Ocena umiejętności w skali 1–10 */
   skill: number;
@@ -8,28 +10,29 @@ interface SkillBadgeProps {
 
 function getSkillStyle(skill: number): string {
   if (skill >= 9) {
-    return 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/45 shadow-sm shadow-amber-500/20';
+    return 'bg-[#F59E0B] text-[#2A1700] border-[#F59E0B]/70';
   }
   if (skill >= 7) {
-    return 'bg-blue-500/15 text-blue-600 dark:text-blue-400 border-blue-500/40';
+    return 'bg-primary text-primary-foreground border-primary/50';
   }
   if (skill >= 5) {
-    return 'bg-sky-500/15 text-sky-600 dark:text-sky-400 border-sky-500/40';
+    return 'bg-tertiary-container text-tertiary-on-container border-tertiary/35';
   }
-  return 'bg-slate-500/15 text-slate-500 dark:text-slate-400 border-slate-500/35';
+  return 'bg-surface-high text-muted-foreground border-outline-variant/60';
 }
 
 /**
- * Odznaka oceny umiejętności zawodnika (1–10) ze stałą szerokością cyfr (tabular-nums).
+ * Odznaka oceny umiejętności zawodnika (1–10) w stylu Stitch Design System (4 progi + korona dla elity 9–10).
  */
 export function SkillBadge({ skill, showMax = false, className = '' }: SkillBadgeProps) {
   const clamped = Math.min(10, Math.max(1, Math.round(skill)));
 
   return (
     <span
-      className={`inline-flex items-center justify-center rounded-md border px-2 py-0.5 text-xs font-bold tabular-nums ${getSkillStyle(clamped)} ${className}`}
+      className={`inline-flex items-center justify-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-bold tabular-nums ${getSkillStyle(clamped)} ${className}`}
     >
-      {showMax ? `${clamped}/10` : clamped}
+      {clamped >= 9 && <Crown className="w-3 h-3 shrink-0" aria-hidden="true" />}
+      <span>{showMax ? `${clamped}/10` : clamped}</span>
     </span>
   );
 }
