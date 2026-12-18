@@ -1,6 +1,8 @@
 import { CalendarDays, MapPin, Shield, Star, Trophy } from 'lucide-react';
+import { matchResultForTeam } from '../../lib/stats';
 import type { Match, Player, Season, Venue } from '../../types';
 import { PositionBadge, SkillBadge } from '../football';
+import { Badge } from '../ui/Badge';
 import { Modal } from '../ui/Modal';
 
 interface MatchDetailsProps {
@@ -12,7 +14,7 @@ interface MatchDetailsProps {
 }
 
 /**
- * Szczegółowy widok wybranego meczu w stylu transmisji UEFA z wynikami, składami, bramkami i MVP.
+ * Szczegółowy widok wybranego meczu z wynikami, składami, oznaczeniem zwycięzców i MVP.
  */
 export function MatchDetails({ match, onClose, players, venues, seasons }: MatchDetailsProps) {
   if (!match) return null;
@@ -48,20 +50,27 @@ export function MatchDetails({ match, onClose, players, venues, seasons }: Match
             </div>
 
             <div className="flex flex-wrap items-center justify-center gap-5 sm:gap-10 py-2">
-              {match.teams.map((team, idx) => (
-                <div key={idx} className="text-center min-w-[72px]">
-                  <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-slate-300">
-                    <span
-                      className="w-2.5 h-2.5 rounded-full shrink-0"
-                      style={{ backgroundColor: team.color }}
-                    />
-                    {team.name}
+              {match.teams.map((team, idx) => {
+                const outcome = matchResultForTeam(match.score, idx);
+                return (
+                  <div key={idx} className="text-center min-w-[72px]">
+                    <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-slate-300">
+                      <span
+                        className="w-2.5 h-2.5 rounded-full shrink-0"
+                        style={{ backgroundColor: team.color }}
+                      />
+                      {team.name}
+                    </div>
+                    <div
+                      className={`font-heading text-4xl sm:text-5xl font-black tabular-nums mt-1 ${
+                        outcome === 'W' ? 'text-[#9EE939]' : 'text-white'
+                      }`}
+                    >
+                      {match.score[idx] ?? 0}
+                    </div>
                   </div>
-                  <div className="font-heading text-4xl sm:text-5xl font-black tabular-nums text-white mt-1">
-                    {match.score[idx] ?? 0}
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
 
             {mvp && (
@@ -84,90 +93,55 @@ export function MatchDetails({ match, onClose, players, venues, seasons }: Match
             match.teams.length > 2 ? 'md:grid-cols-3' : 'md:grid-cols-2'
           } gap-4`}
         >
-          {match.teams.map((team, tIdx) => (
-            <div
-              key={tIdx}
-              className="rounded-xl border border-outline-variant/60 bg-surface-container/50 dark:bg-surface-lowest/60 overflow-hidden"
-            >
-              <div className="h-1 w-full" style={{ backgroundColor: team.color }} />
-              <div className="px-3.5 py-2.5 border-b border-outline-variant/45 flex items-center gap-2 bg-surface-container/80 dark:bg-surface-low">
-                <Shield className="w-4 h-4 shrink-0" style={{ color: team.color }} />
-                <span className="font-heading text-base font-bold uppercase tracking-wider text-foreground">
-                  {team.name}
-                </span>
-                <span className="ml-auto text-xs font-semibold px-2 py-0.5 rounded-md border border-outline-variant/60 bg-surface-lowest text-muted-foreground tabular-nums">
-                  {team.playerIds.length} graczy
-                </span>
-              </div>
-              <ul className="divide-y divide-outline-variant/35 p-2">
-                {team.playerIds.map((pid) => {
-                  const p = playerMap.get(pid);
-                  return (
-                    <li
-                      key={pid}
-                      className="py-1.5 px-2 flex items-center justify-between gap-2 text-xs"
-                    >
-                      <span className="font-medium text-foreground truncate">
-                        {p ? `${p.firstName} ${p.lastName} („${p.nickname}”)` : 'Usunięty zawodnik'}
-                      </span>
-                      {p && (
-                        <div className="flex items-center gap-1.5 shrink-0">
-                          <PositionBadge
-                            position={p.position}
-                            short
-                            className="px-1.5 py-0 text-[10px]"
-                          />
-                          <SkillBadge skill={p.skill} className="px-1.5 py-0 text-[11px]" />
-                        </div>
-                      )}
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          ))}
-        </div>
-
-        {/* Bramki i asysty */}
-        <div>
-          <h4 className="font-heading text-xs font-bold uppercase tracking-widest text-muted-foreground mb-2.5 tabular-nums">
-            Strzelcy bramek i asysty ({match.goals.length})
-          </h4>
-          {match.goals.length === 0 ? (
-            <p className="text-xs text-muted-foreground">Brak zarejestrowanych szczegółów bramek.</p>
-          ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              {match.goals.map((g, idx) => {
-                const team = match.teams[g.teamIndex];
-                const scorer = playerMap.get(g.scorerId);
-                const assist = g.assistId ? playerMap.get(g.assistId) : undefined;
-                return (
-                  <div
-                    key={g.id}
-                    className="flex items-center gap-2.5 px-3 py-2 rounded-lg border border-outline-variant/50 bg-surface-container/60 dark:bg-surface-lowest/60 text-xs"
-                  >
-                    <span
-                      className="w-2.5 h-2.5 rounded-full shrink-0"
-                      style={{ backgroundColor: team?.color ?? '#38BDF8' }}
-                    />
-                    <span className="text-muted-foreground font-bold tabular-nums">#{idx + 1}</span>
-                    <div className="min-w-0">
-                      <span className="font-semibold text-foreground">
-                        {scorer ? `${scorer.firstName} ${scorer.lastName}` : 'Usunięty zawodnik'}
-                      </span>
-                      {assist && (
-                        <span className="text-muted-foreground">
-                          {' '}
-                          • asysta: {assist.firstName} {assist.lastName}
+          {match.teams.map((team, tIdx) => {
+            const outcome = matchResultForTeam(match.score, tIdx);
+            return (
+              <div
+                key={tIdx}
+                className={`rounded-xl border bg-surface-container/50 dark:bg-surface-lowest/60 overflow-hidden ${
+                  outcome === 'W' ? 'border-primary/55' : 'border-outline-variant/60'
+                }`}
+              >
+                <div className="h-1 w-full" style={{ backgroundColor: team.color }} />
+                <div className="px-3.5 py-2.5 border-b border-outline-variant/45 flex items-center gap-2 bg-surface-container/80 dark:bg-surface-low">
+                  <Shield className="w-4 h-4 shrink-0" style={{ color: team.color }} />
+                  <span className="font-heading text-base font-bold uppercase tracking-wider text-foreground">
+                    {team.name}
+                  </span>
+                  {outcome === 'W' && <Badge color="green">Wygrana (+1)</Badge>}
+                  {outcome === 'D' && <Badge color="slate">Remis</Badge>}
+                  <span className="ml-auto text-xs font-semibold px-2 py-0.5 rounded-md border border-outline-variant/60 bg-surface-lowest text-muted-foreground tabular-nums">
+                    {team.playerIds.length} graczy
+                  </span>
+                </div>
+                <ul className="divide-y divide-outline-variant/35 p-2">
+                  {team.playerIds.map((pid) => {
+                    const p = playerMap.get(pid);
+                    return (
+                      <li
+                        key={pid}
+                        className="py-1.5 px-2 flex items-center justify-between gap-2 text-xs"
+                      >
+                        <span className="font-medium text-foreground truncate">
+                          {p ? `${p.firstName} ${p.lastName} („${p.nickname}”)` : 'Usunięty zawodnik'}
                         </span>
-                      )}
-                      {team && <span className="text-muted-foreground"> ({team.name})</span>}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
+                        {p && (
+                          <div className="flex items-center gap-1.5 shrink-0">
+                            <PositionBadge
+                              position={p.position}
+                              short
+                              className="px-1.5 py-0 text-[10px]"
+                            />
+                            <SkillBadge skill={p.skill} className="px-1.5 py-0 text-[11px]" />
+                          </div>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            );
+          })}
         </div>
 
         {match.notes && (

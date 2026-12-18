@@ -126,9 +126,6 @@ export interface PlayerStats {
   wins: number;
   draws: number;
   losses: number;
-  goals: number;
-  assists: number;
-  canadianPoints: number;
   mvpCount: number;
   /** Skuteczność zwycięstw w % (0–100) */
   winRate: number;

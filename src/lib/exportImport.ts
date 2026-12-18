@@ -1,7 +1,7 @@
 import * as XLSX from 'xlsx';
 import type { AppData, Player, Position } from '../types';
 import { POSITION_LABELS } from '../types';
-import { computePlayerStats, sortMatchesDesc } from './stats';
+import { computePlayerStats, matchResultForTeam, sortMatchesDesc } from './stats';
 
 function triggerDownload(blob: Blob, filename: string): void {
   const url = URL.createObjectURL(blob);
@@ -41,13 +41,7 @@ function buildMatchesRows(data: AppData) {
     const teamsStr = m.teams
       .map((t) => `${t.name}: ${t.playerIds.map((id) => playerMap.get(id) ?? 'Usunięty').join(', ')}`)
       .join(' | ');
-    const goalsStr = m.goals
-      .map((g) => {
-        const scorer = playerMap.get(g.scorerId) ?? 'Usunięty';
-        const assist = g.assistId ? ` (as. ${playerMap.get(g.assistId) ?? 'Usunięty'})` : '';
-        return `${scorer}${assist}`;
-      })
-      .join('; ');
+    const winningTeam = m.teams.find((_, idx) => matchResultForTeam(m.score, idx) === 'W');
 
     return {
       ID: m.id,
@@ -56,9 +50,9 @@ function buildMatchesRows(data: AppData) {
       Boisko: m.venueId ? (venueMap.get(m.venueId) ?? 'Nieznane') : '-',
       Drużyny: m.teams.map((t) => t.name).join(' vs '),
       Wynik: scoreStr,
+      Zwycięzca: winningTeam ? winningTeam.name : 'Remis',
       MVP: m.mvpId ? (playerMap.get(m.mvpId) ?? 'Usunięty') : '-',
       Składy: teamsStr,
-      'Bramki i asysty': goalsStr || '-',
       Notatki: m.notes ?? '',
     };
   });
@@ -73,9 +67,6 @@ function buildStatsRows(data: AppData, seasonId: string | 'all' = 'all') {
     Wygrane: s.wins,
     Remisy: s.draws,
     Porażki: s.losses,
-    Gole: s.goals,
-    Asysty: s.assists,
-    'Kanadyjska (G+A)': s.canadianPoints,
     MVP: s.mvpCount,
     'Skuteczność (%)': s.winRate,
   }));
@@ -202,10 +193,12 @@ export function parseJsonBackup(rawText: string): { ok: true; data: AppData } | 
         !isRecord(m) ||
         typeof m.id !== 'string' ||
         !Array.isArray(m.teams) ||
-        !Array.isArray(m.score) ||
-        !Array.isArray(m.goals)
+        !Array.isArray(m.score)
       ) {
         return { ok: false, error: 'Błąd walidacji danych meczu w kopii zapasowej.' };
+      }
+      if (!Array.isArray(m.goals)) {
+        m.goals = [];
       }
     }
 

@@ -229,8 +229,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
     return data.matches.some(
       (m) =>
         m.mvpId === playerId ||
-        m.teams.some((t) => t.playerIds.includes(playerId)) ||
-        m.goals.some((g) => g.scorerId === playerId || g.assistId === playerId),
+        m.teams.some((t) => t.playerIds.includes(playerId)),
     );
   };
 

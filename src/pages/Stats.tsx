@@ -8,7 +8,8 @@ import { useData } from '../store/DataContext';
 import type { PlayerStats } from '../types';
 
 /**
- * Strona zbiorczych statystyk zawodników z filtrowaniem sezonu i sortowaniem kolumn.
+ * Strona zbiorczych statystyk zawodników — indywidualne wygrane niezależnie od drużyny,
+ * remisy, porażki, MVP i skuteczność zwycięstw.
  */
 export function Stats() {
   const { data } = useData();
@@ -55,14 +56,10 @@ export function Stats() {
     },
     {
       key: 'wins',
-      label: 'W',
+      label: 'Wygrane',
       align: 'center',
       sortValue: (s) => s.wins,
-      render: (s) => (
-        <span className="text-emerald-600 dark:text-emerald-400 font-semibold tabular-nums">
-          {s.wins}
-        </span>
-      ),
+      render: (s) => <Badge color="green">{s.wins}</Badge>,
     },
     {
       key: 'draws',
@@ -79,28 +76,6 @@ export function Stats() {
       hideOnMobile: true,
       sortValue: (s) => s.losses,
       render: (s) => <span className="text-rose-600 dark:text-rose-400 tabular-nums">{s.losses}</span>,
-    },
-    {
-      key: 'goals',
-      label: 'Gole',
-      align: 'center',
-      sortValue: (s) => s.goals,
-      render: (s) => <span className="font-bold tabular-nums">{s.goals}</span>,
-    },
-    {
-      key: 'assists',
-      label: 'Asysty',
-      align: 'center',
-      hideOnMobile: true,
-      sortValue: (s) => s.assists,
-      render: (s) => <span className="tabular-nums">{s.assists}</span>,
-    },
-    {
-      key: 'canadian',
-      label: 'G+A',
-      align: 'center',
-      sortValue: (s) => s.canadianPoints,
-      render: (s) => <Badge color="green">{s.canadianPoints}</Badge>,
     },
     {
       key: 'mvp',
@@ -131,7 +106,7 @@ export function Stats() {
             Statystyki zawodników
           </h1>
           <p className="text-sm text-muted-foreground mt-1">
-            Mecze (M), wygrane (W), remisy (R), porażki (P), gole, asysty, MVP i skuteczność zwycięstw.
+            Mecze (M), indywidualne wygrane (niezależnie od drużyny), remisy (R), porażki (P), MVP i skuteczność.
           </p>
         </div>
 
@@ -153,7 +128,7 @@ export function Stats() {
         data={stats}
         columns={columns}
         keyExtractor={(s) => s.playerId}
-        defaultSortKey="canadian"
+        defaultSortKey="wins"
         defaultSortDir="desc"
         searchPlaceholder="Szukaj zawodnika..."
         searchFilter={(s, q) => `${s.fullName} ${s.nickname}`.toLowerCase().includes(q)}

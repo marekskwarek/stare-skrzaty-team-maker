@@ -55,9 +55,6 @@ export function Seasons() {
         {orderedSeasons.map((season) => {
           const isCurrent = season.id === data.currentSeasonId && !season.archived;
           const matchCount = data.matches.filter((m) => m.seasonId === season.id).length;
-          const totalGoals = data.matches
-            .filter((m) => m.seasonId === season.id)
-            .reduce((acc, m) => acc + m.score.reduce((s, v) => s + v, 0), 0);
 
           return (
             <Card
@@ -97,12 +94,9 @@ export function Seasons() {
               </div>
 
               <div className="mt-4 pt-3 border-t border-outline-variant/45 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div className="text-xs text-muted-foreground space-x-4 tabular-nums">
+                <div className="text-xs text-muted-foreground tabular-nums">
                   <span>
-                    Mecze: <strong className="text-foreground">{matchCount}</strong>
-                  </span>
-                  <span>
-                    Bramki: <strong className="text-foreground">{totalGoals}</strong>
+                    Rozegrane mecze: <strong className="text-foreground">{matchCount}</strong>
                   </span>
                 </div>
 

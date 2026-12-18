@@ -1,8 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
-import { Plus, Trash2 } from 'lucide-react';
 import { DEFAULT_TEAM_PRESETS } from '../../lib/teamBalancer';
 import type {
-  Goal,
   Match,
   MatchTeam,
   PendingMatchDraft,
@@ -37,18 +35,9 @@ function nowLocalDateTime(): string {
   return new Date(now.getTime() - offset).toISOString().slice(0, 16);
 }
 
-function countGoalsByTeam(goals: Goal[], teamCount: number): number[] {
-  const counts = Array.from({ length: teamCount }, () => 0);
-  for (const g of goals) {
-    if (g.teamIndex >= 0 && g.teamIndex < teamCount) {
-      counts[g.teamIndex] += 1;
-    }
-  }
-  return counts;
-}
-
 /**
- * Responsywny formularz dodawania i edycji meczu wraz ze składami, golami, asystami, boiskiem i MVP.
+ * Responsywny formularz dodawania i edycji meczu wraz ze składami, wynikiem, boiskiem i MVP.
+ * Wygrane są automatycznie doliczane każdemu zawodnikowi zwycięskiej drużyny.
  */
 export function MatchForm({
   open,
@@ -65,17 +54,10 @@ export function MatchForm({
   const [seasonId, setSeasonId] = useState(currentSeasonId);
   const [venueId, setVenueId] = useState('');
   const [teams, setTeams] = useState<MatchTeam[]>([]);
-  const [goals, setGoals] = useState<Goal[]>([]);
-  const [manualScore, setManualScore] = useState(false);
   const [scoreInputs, setScoreInputs] = useState<number[]>([0, 0]);
   const [mvpId, setMvpId] = useState('');
   const [notes, setNotes] = useState('');
   const [error, setError] = useState('');
-
-  // Stan formularza dodawania nowego gola
-  const [goalTeamIdx, setGoalTeamIdx] = useState(0);
-  const [goalScorerId, setGoalScorerId] = useState('');
-  const [goalAssistId, setGoalAssistId] = useState('');
 
   useEffect(() => {
     if (!open) return;
@@ -85,10 +67,6 @@ export function MatchForm({
       setSeasonId(initialMatch.seasonId);
       setVenueId(initialMatch.venueId ?? '');
       setTeams(initialMatch.teams.map((t) => ({ ...t, playerIds: [...t.playerIds] })));
-      setGoals(initialMatch.goals.map((g) => ({ ...g })));
-      const auto = countGoalsByTeam(initialMatch.goals, initialMatch.teams.length);
-      const differs = auto.some((v, idx) => v !== (initialMatch.score[idx] ?? 0));
-      setManualScore(differs);
       setScoreInputs([...initialMatch.score]);
       setMvpId(initialMatch.mvpId ?? '');
       setNotes(initialMatch.notes ?? '');
@@ -97,8 +75,6 @@ export function MatchForm({
       setSeasonId(currentSeasonId);
       setVenueId(venues[0]?.id ?? '');
       setTeams(draft.teams.map((t) => ({ ...t, playerIds: [...t.playerIds] })));
-      setGoals([]);
-      setManualScore(false);
       setScoreInputs(draft.teams.map(() => 0));
       setMvpId('');
       setNotes('');
@@ -110,15 +86,10 @@ export function MatchForm({
         { name: DEFAULT_TEAM_PRESETS[0].name, color: DEFAULT_TEAM_PRESETS[0].color, playerIds: [] },
         { name: DEFAULT_TEAM_PRESETS[1].name, color: DEFAULT_TEAM_PRESETS[1].color, playerIds: [] },
       ]);
-      setGoals([]);
-      setManualScore(false);
       setScoreInputs([0, 0]);
       setMvpId('');
       setNotes('');
     }
-    setGoalTeamIdx(0);
-    setGoalScorerId('');
-    setGoalAssistId('');
     setError('');
   }, [open, initialMatch, draft, currentSeasonId, venues]);
 
@@ -129,9 +100,6 @@ export function MatchForm({
     teams.forEach((t) => t.playerIds.forEach((id) => s.add(id)));
     return s;
   }, [teams]);
-
-  const autoScores = useMemo(() => countGoalsByTeam(goals, teams.length), [goals, teams.length]);
-  const effectiveScores = manualScore ? scoreInputs : autoScores;
 
   const handleTeamCountChange = (nextCount: number) => {
     setTeams((prev) => {
@@ -146,9 +114,7 @@ export function MatchForm({
       }
       return next;
     });
-    setGoals((prev) => prev.filter((g) => g.teamIndex < nextCount));
     setScoreInputs((prev) => Array.from({ length: nextCount }, (_, idx) => prev[idx] ?? 0));
-    if (goalTeamIdx >= nextCount) setGoalTeamIdx(0);
   };
 
   const addPlayerToTeam = (teamIdx: number, playerId: string) => {
@@ -171,35 +137,10 @@ export function MatchForm({
     );
   };
 
-  const handleAddGoal = () => {
-    if (!goalScorerId) return;
-    const newGoal: Goal = {
-      id: crypto.randomUUID(),
-      teamIndex: goalTeamIdx,
-      scorerId: goalScorerId,
-      assistId: goalAssistId && goalAssistId !== goalScorerId ? goalAssistId : undefined,
-    };
-    setGoals((prev) => [...prev, newGoal]);
-    setGoalScorerId('');
-    setGoalAssistId('');
-  };
-
-  const handleRemoveGoal = (goalId: string) => {
-    setGoals((prev) => prev.filter((g) => g.id !== goalId));
-  };
-
   const participants = useMemo(() => {
     const ids = Array.from(assignedSet);
     return ids.map((id) => playerMap.get(id)).filter((p): p is Player => Boolean(p));
   }, [assignedSet, playerMap]);
-
-  const teamForGoal = teams[goalTeamIdx];
-  const goalTeamPlayers = useMemo(() => {
-    if (!teamForGoal || teamForGoal.playerIds.length === 0) return players;
-    return teamForGoal.playerIds
-      .map((id) => playerMap.get(id))
-      .filter((p): p is Player => Boolean(p));
-  }, [teamForGoal, players, playerMap]);
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -218,8 +159,8 @@ export function MatchForm({
       dateTime,
       venueId: venueId || undefined,
       teams,
-      score: effectiveScores.map((s) => Math.max(0, Number(s) || 0)),
-      goals,
+      score: scoreInputs.map((s) => Math.max(0, Number(s) || 0)),
+      goals: [],
       mvpId: mvpId || undefined,
       notes: notes.trim() || undefined,
     });
@@ -301,24 +242,12 @@ export function MatchForm({
         {/* Składy i wynik */}
         <div className="space-y-3">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <h4 className="font-heading text-xs font-bold uppercase tracking-widest text-foreground">
-              Składy drużyn i wynik
+            <h4 className="font-heading text-sm font-bold uppercase tracking-widest text-foreground">
+              Składy drużyn i końcowy wynik
             </h4>
-            <label className="flex items-center gap-2.5 min-h-[40px] px-3 py-1.5 rounded-lg border border-outline-variant/60 bg-surface-container/60 dark:bg-surface-lowest/60 text-xs text-muted-foreground cursor-pointer select-none">
-              <input
-                type="checkbox"
-                checked={manualScore}
-                onChange={(e) => {
-                  const checked = e.target.checked;
-                  setManualScore(checked);
-                  if (checked) {
-                    setScoreInputs([...autoScores]);
-                  }
-                }}
-                className="w-4 h-4 rounded accent-[#416900] dark:accent-[#9EE939]"
-              />
-              Wpisz wynik ręcznie (domyślnie liczony z goli)
-            </label>
+            <p className="text-xs text-muted-foreground">
+              Wygrana drużyny automatycznie dolicza +1 wygraną każdemu z jej zawodników.
+            </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -347,27 +276,21 @@ export function MatchForm({
                       />
                     </div>
                     <div className="flex items-center gap-1.5 shrink-0">
-                      <span className="text-xs text-muted-foreground">Gole:</span>
-                      {manualScore ? (
-                        <input
-                          type="number"
-                          min={0}
-                          max={99}
-                          value={scoreInputs[tIdx] ?? 0}
-                          onChange={(e) =>
-                            setScoreInputs((prev) =>
-                              prev.map((val, i) =>
-                                i === tIdx ? Math.max(0, Number(e.target.value)) : val,
-                              ),
-                            )
-                          }
-                          className="w-16 min-h-[40px] px-2 py-1 text-center font-heading text-lg font-extrabold tabular-nums rounded-lg border border-primary bg-surface-lowest text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
-                        />
-                      ) : (
-                        <span className="min-w-[44px] min-h-[40px] inline-flex items-center justify-center px-2 font-heading text-lg font-extrabold tabular-nums rounded-lg bg-primary/15 text-primary border border-primary/35">
-                          {autoScores[tIdx] ?? 0}
-                        </span>
-                      )}
+                      <span className="text-xs font-medium text-muted-foreground">Wynik:</span>
+                      <input
+                        type="number"
+                        min={0}
+                        max={99}
+                        value={scoreInputs[tIdx] ?? 0}
+                        onChange={(e) =>
+                          setScoreInputs((prev) =>
+                            prev.map((val, i) =>
+                              i === tIdx ? Math.max(0, Number(e.target.value)) : val,
+                            ),
+                          )
+                        }
+                        className="w-16 min-h-[40px] px-2 py-1 text-center font-heading text-lg font-extrabold tabular-nums rounded-lg border border-primary bg-surface-lowest text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+                      />
                     </div>
                   </div>
 
@@ -415,104 +338,6 @@ export function MatchForm({
               );
             })}
           </div>
-        </div>
-
-        {/* Bramki i asysty */}
-        <div className="rounded-xl border border-outline-variant/60 bg-surface-container/50 dark:bg-surface-lowest/50 p-3.5 sm:p-4 space-y-3">
-          <h4 className="font-heading text-xs font-bold uppercase tracking-widest text-foreground">
-            Strzelcy bramek i asysty
-          </h4>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
-            <select
-              value={goalTeamIdx}
-              onChange={(e) => {
-                setGoalTeamIdx(Number(e.target.value));
-                setGoalScorerId('');
-                setGoalAssistId('');
-              }}
-              className="w-full min-h-[44px] sm:min-h-[40px] px-3 py-2 text-xs rounded-lg border border-outline-variant/60 bg-surface-lowest text-foreground focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
-            >
-              {teams.map((t, idx) => (
-                <option key={idx} value={idx}>
-                  {t.name}
-                </option>
-              ))}
-            </select>
-
-            <select
-              value={goalScorerId}
-              onChange={(e) => setGoalScorerId(e.target.value)}
-              className="w-full min-h-[44px] sm:min-h-[40px] px-3 py-2 text-xs rounded-lg border border-outline-variant/60 bg-surface-lowest text-foreground focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
-            >
-              <option value="">-- Strzelec bramki --</option>
-              {goalTeamPlayers.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.firstName} {p.lastName} („{p.nickname}”)
-                </option>
-              ))}
-            </select>
-
-            <select
-              value={goalAssistId}
-              onChange={(e) => setGoalAssistId(e.target.value)}
-              className="w-full min-h-[44px] sm:min-h-[40px] px-3 py-2 text-xs rounded-lg border border-outline-variant/60 bg-surface-lowest text-foreground focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
-            >
-              <option value="">-- Asysta (opcjonalnie) --</option>
-              {goalTeamPlayers
-                .filter((p) => p.id !== goalScorerId)
-                .map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.firstName} {p.lastName} („{p.nickname}”)
-                  </option>
-                ))}
-            </select>
-
-            <Button
-              type="button"
-              variant="secondary"
-              size="sm"
-              onClick={handleAddGoal}
-              disabled={!goalScorerId}
-              className="w-full min-h-[44px] sm:min-h-[40px]"
-            >
-              <Plus className="w-4 h-4" />
-              Dodaj bramkę
-            </Button>
-          </div>
-
-          {goals.length > 0 && (
-            <div className="flex flex-wrap gap-2 pt-1">
-              {goals.map((g, idx) => {
-                const team = teams[g.teamIndex];
-                const scorer = playerMap.get(g.scorerId);
-                const assist = g.assistId ? playerMap.get(g.assistId) : undefined;
-                return (
-                  <div
-                    key={g.id}
-                    className="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs bg-surface-lowest border border-outline-variant/60 text-foreground"
-                  >
-                    <span
-                      className="w-2.5 h-2.5 rounded-full shrink-0"
-                      style={{ backgroundColor: team?.color ?? '#38BDF8' }}
-                    />
-                    <span className="tabular-nums">
-                      <strong>{idx + 1}.</strong>{' '}
-                      {scorer ? `${scorer.firstName} ${scorer.lastName}` : 'Usunięty'}
-                      {assist ? ` (as. ${assist.firstName} ${assist.lastName})` : ''}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => handleRemoveGoal(g.id)}
-                      className="text-muted-foreground hover:text-rose-500 p-0.5"
-                      aria-label="Usuń bramkę"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                );
-              })}
-            </div>
-          )}
         </div>
 
         {/* MVP i notatki */}

@@ -77,7 +77,7 @@ export function Matches() {
             Historia meczów
           </h1>
           <p className="text-sm text-muted-foreground mt-1">
-            Zapisuj wyniki, składy, strzelców bramek, asysty, boiska oraz MVP spotkań.
+            Zapisuj wyniki, składy drużyn, boiska oraz MVP spotkań — wygrane są automatycznie zliczane dla każdego zawodnika.
           </p>
         </div>
         <Button variant="primary" onClick={handleOpenNew} className="w-full sm:w-auto min-h-[44px]">

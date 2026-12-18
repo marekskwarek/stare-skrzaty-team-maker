@@ -19,7 +19,8 @@ export function matchResultForTeam(score: number[], teamIndex: number): 'W' | 'D
 
 /**
  * Oblicza zagregowane statystyki wszystkich zawodników dla wybranego sezonu lub łącznie ('all').
- * Obsługuje również przypadki historycznych ID usuniętych zawodników.
+ * Zlicza wygrane, remisy, porażki i MVP indywidualnie dla każdego zawodnika,
+ * niezależnie od tego, w której drużynie występował w danym meczu.
  */
 export function computePlayerStats(data: AppData, seasonId: string | 'all' = 'all'): PlayerStats[] {
   const filteredMatches =
@@ -41,9 +42,6 @@ export function computePlayerStats(data: AppData, seasonId: string | 'all' = 'al
       wins: 0,
       draws: 0,
       losses: 0,
-      goals: 0,
-      assists: 0,
-      canadianPoints: 0,
       mvpCount: 0,
       winRate: 0,
     });
@@ -65,9 +63,6 @@ export function computePlayerStats(data: AppData, seasonId: string | 'all' = 'al
       wins: 0,
       draws: 0,
       losses: 0,
-      goals: 0,
-      assists: 0,
-      canadianPoints: 0,
       mvpCount: 0,
       winRate: 0,
     };
@@ -92,15 +87,6 @@ export function computePlayerStats(data: AppData, seasonId: string | 'all' = 'al
       }
     });
 
-    for (const goal of match.goals) {
-      if (goal.scorerId) {
-        ensureEntry(goal.scorerId).goals += 1;
-      }
-      if (goal.assistId) {
-        ensureEntry(goal.assistId).assists += 1;
-      }
-    }
-
     if (match.mvpId) {
       ensureEntry(match.mvpId).mvpCount += 1;
     }
@@ -108,7 +94,6 @@ export function computePlayerStats(data: AppData, seasonId: string | 'all' = 'al
 
   return Array.from(statsMap.values()).map((s) => ({
     ...s,
-    canadianPoints: s.goals + s.assists,
     winRate: s.matches > 0 ? Number(((s.wins / s.matches) * 100).toFixed(1)) : 0,
   }));
 }

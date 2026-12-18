@@ -1,11 +1,12 @@
 import { Link } from 'react-router-dom';
 import {
+  Award,
   CalendarDays,
   MapPin,
+  Percent,
   PlusCircle,
   Shuffle,
   Star,
-  Target,
   Trophy,
   Users,
 } from 'lucide-react';
@@ -15,12 +16,12 @@ import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { Logo } from '../components/ui/Logo';
-import { computePlayerStats, sortMatchesDesc } from '../lib/stats';
+import { computePlayerStats, matchResultForTeam, sortMatchesDesc } from '../lib/stats';
 import { useData } from '../store/DataContext';
 
 /**
- * Strona główna (Dashboard) w stylu Stitch Design System (Matchday Night / Daylight Editorial)
- * z kartami KPI, ostatnim meczem, liderami oraz wykresem aktywności.
+ * Strona główna (Dashboard) z klikalnymi kartami KPI, ostatnim meczem,
+ * rankingiem wygranych, skutecznością, MVP oraz wykresem aktywności.
  */
 export function Dashboard() {
   const { data } = useData();
@@ -31,22 +32,35 @@ export function Dashboard() {
   const lastMatch = sortedMatches[0];
 
   const stats = computePlayerStats(data, 'all');
-  const topScorers = [...stats]
-    .filter((s) => s.goals > 0)
-    .sort((a, b) => (b.goals !== a.goals ? b.goals - a.goals : a.matches - b.matches))
+
+  const topWinners = [...stats]
+    .filter((s) => s.wins > 0)
+    .sort((a, b) =>
+      b.wins !== a.wins
+        ? b.wins - a.wins
+        : b.winRate !== a.winRate
+          ? b.winRate - a.winRate
+          : a.matches - b.matches,
+    )
     .slice(0, 5);
 
-  const topAssists = [...stats]
-    .filter((s) => s.assists > 0)
-    .sort((a, b) => (b.assists !== a.assists ? b.assists - a.assists : a.matches - b.matches))
+  const topWinRate = [...stats]
+    .filter((s) => s.matches >= 3)
+    .sort((a, b) => (b.winRate !== a.winRate ? b.winRate - a.winRate : b.wins - a.wins))
     .slice(0, 5);
 
   const topMvp = [...stats]
     .filter((s) => s.mvpCount > 0)
-    .sort((a, b) => (b.mvpCount !== a.mvpCount ? b.mvpCount - a.mvpCount : a.matches - b.matches))
+    .sort((a, b) =>
+      b.mvpCount !== a.mvpCount
+        ? b.mvpCount - a.mvpCount
+        : b.wins !== a.wins
+          ? b.wins - a.wins
+          : a.matches - b.matches,
+    )
     .slice(0, 5);
 
-  const totalGoals = data.matches.reduce((acc, m) => acc + m.score.reduce((s, v) => s + v, 0), 0);
+  const currentSeason = data.seasons.find((s) => s.id === data.currentSeasonId);
   const playerMap = new Map(data.players.map((p) => [p.id, p]));
   const lastMatchVenue = lastMatch?.venueId
     ? data.venues.find((v) => v.id === lastMatch.venueId)
@@ -69,7 +83,7 @@ export function Dashboard() {
                 Stare Skrzaty — Matchday Manager
               </h1>
               <p className="text-sm text-[#C1CAB0] mt-2 max-w-2xl">
-                Panel zarządzania kadrą, sprawiedliwego losowania drużyn i statystyk meczowych.
+                Panel zarządzania kadrą, sprawiedliwego losowania drużyn oraz indywidualnego rankingu wygranych.
               </p>
             </div>
           </div>
@@ -96,36 +110,71 @@ export function Dashboard() {
         </div>
       </div>
 
-      {/* Karty KPI */}
+      {/* Klikalne karty KPI — każda uruchamia odpowiedni moduł aplikacji */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
-        <StatCard
-          title="Zawodnicy"
-          value={totalPlayersCount}
-          subtitle={`${activePlayersCount} aktywnych w grze`}
-          icon={<Users className="w-4 h-4" />}
-          accent="lime"
-        />
-        <StatCard
-          title="Rozegrane mecze"
-          value={data.matches.length}
-          subtitle={`Łącznie bramek: ${totalGoals}`}
-          icon={<CalendarDays className="w-4 h-4" />}
-          accent="blue"
-        />
-        <StatCard
-          title="Najlepszy strzelec"
-          value={topScorers[0] ? `${topScorers[0].goals} goli` : 'Brak'}
-          subtitle={topScorers[0] ? `${topScorers[0].fullName} („${topScorers[0].nickname}”)` : 'Rozegraj mecz'}
-          icon={<Target className="w-4 h-4" />}
-          accent="gradient"
-        />
-        <StatCard
-          title="Lider MVP"
-          value={topMvp[0] ? `${topMvp[0].mvpCount}x MVP` : 'Brak'}
-          subtitle={topMvp[0] ? `${topMvp[0].fullName} („${topMvp[0].nickname}”)` : 'Rozegraj mecz'}
-          icon={<Trophy className="w-4 h-4" />}
-          accent="gold"
-        />
+        <Link
+          to="/zawodnicy"
+          className="block rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-primary group"
+        >
+          <StatCard
+            title="Zawodnicy"
+            value={totalPlayersCount}
+            subtitle={`${activePlayersCount} aktywnych • Zarządzaj →`}
+            icon={<Users className="w-4 h-4" />}
+            accent="lime"
+            className="h-full transition-all duration-150 group-hover:border-primary group-hover:-translate-y-0.5"
+          />
+        </Link>
+
+        <Link
+          to="/mecze"
+          className="block rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-primary group"
+        >
+          <StatCard
+            title="Rozegrane mecze"
+            value={data.matches.length}
+            subtitle={`${currentSeason?.name ?? 'Wszystkie sezony'} • Historia →`}
+            icon={<CalendarDays className="w-4 h-4" />}
+            accent="blue"
+            className="h-full transition-all duration-150 group-hover:border-tertiary group-hover:-translate-y-0.5"
+          />
+        </Link>
+
+        <Link
+          to="/rankingi?tab=wins"
+          className="block rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-primary group"
+        >
+          <StatCard
+            title="Lider wygranych"
+            value={topWinners[0] ? `${topWinners[0].wins} wygr.` : 'Brak'}
+            subtitle={
+              topWinners[0]
+                ? `${topWinners[0].fullName} („${topWinners[0].nickname}”)`
+                : 'Otwórz ranking →'
+            }
+            icon={<Trophy className="w-4 h-4" />}
+            accent="gradient"
+            className="h-full transition-all duration-150 group-hover:border-primary group-hover:-translate-y-0.5"
+          />
+        </Link>
+
+        <Link
+          to="/rankingi?tab=mvp"
+          className="block rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-primary group"
+        >
+          <StatCard
+            title="Lider MVP"
+            value={topMvp[0] ? `${topMvp[0].mvpCount}x MVP` : 'Brak'}
+            subtitle={
+              topMvp[0]
+                ? `${topMvp[0].fullName} („${topMvp[0].nickname}”)`
+                : 'Otwórz ranking MVP →'
+            }
+            icon={<Award className="w-4 h-4" />}
+            accent="gold"
+            className="h-full transition-all duration-150 group-hover:border-[#F59E0B] group-hover:-translate-y-0.5"
+          />
+        </Link>
       </div>
 
       {/* Ostatni mecz + Wykres aktywności */}
@@ -146,7 +195,7 @@ export function Dashboard() {
           }
         >
           {lastMatch ? (
-            <div className="space-y-4">
+            <Link to="/mecze" className="block space-y-4 group">
               {lastMatchVenue && (
                 <div className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground bg-surface-container border border-outline-variant/50 px-3 py-1 rounded-md">
                   <MapPin className="w-3.5 h-3.5 text-primary" />
@@ -155,28 +204,40 @@ export function Dashboard() {
               )}
 
               <div className="space-y-2">
-                {lastMatch.teams.map((team, idx) => (
-                  <div
-                    key={idx}
-                    className="flex items-center justify-between px-3.5 py-2.5 rounded-lg bg-surface-container/80 dark:bg-surface-lowest/75 border border-outline-variant/45"
-                  >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <span
-                        className="w-3 h-3 rounded-full shrink-0"
-                        style={{ backgroundColor: team.color }}
-                      />
-                      <span className="font-semibold text-sm text-foreground truncate">
-                        {team.name}
-                      </span>
-                      <span className="text-xs text-muted-foreground tabular-nums shrink-0">
-                        ({team.playerIds.length} os.)
+                {lastMatch.teams.map((team, idx) => {
+                  const outcome = matchResultForTeam(lastMatch.score, idx);
+                  return (
+                    <div
+                      key={idx}
+                      className={`flex items-center justify-between px-3.5 py-2.5 rounded-lg border transition-colors ${
+                        outcome === 'W'
+                          ? 'bg-primary/10 border-primary/40'
+                          : 'bg-surface-container/80 dark:bg-surface-lowest/75 border-outline-variant/45 group-hover:border-outline-variant'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <span
+                          className="w-3 h-3 rounded-full shrink-0"
+                          style={{ backgroundColor: team.color }}
+                        />
+                        <span className="font-semibold text-sm text-foreground truncate">
+                          {team.name}
+                        </span>
+                        <span className="text-xs text-muted-foreground tabular-nums shrink-0">
+                          ({team.playerIds.length} os.)
+                        </span>
+                        {outcome === 'W' && (
+                          <Badge color="green" className="text-[10px] py-0 px-1.5">
+                            Wygrana
+                          </Badge>
+                        )}
+                      </div>
+                      <span className="font-heading text-2xl md:text-3xl font-extrabold tabular-nums text-primary leading-none">
+                        {lastMatch.score[idx] ?? 0}
                       </span>
                     </div>
-                    <span className="font-heading text-2xl md:text-3xl font-extrabold tabular-nums text-primary leading-none">
-                      {lastMatch.score[idx] ?? 0}
-                    </span>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
 
               {lastMatchMvp && (
@@ -191,7 +252,7 @@ export function Dashboard() {
                   </Badge>
                 </div>
               )}
-            </div>
+            </Link>
           ) : (
             <p className="text-sm text-muted-foreground py-8 text-center">
               Nie zapisano jeszcze żadnego meczu.
@@ -211,21 +272,22 @@ export function Dashboard() {
       {/* Trzy listy liderów */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
         <Card
-          title="Najlepsi strzelcy"
+          title="Ranking wygranych"
+          subtitle="Niezależnie od drużyny"
           action={
             <Link
-              to="/rankingi"
+              to="/rankingi?tab=wins"
               className="text-xs font-bold uppercase tracking-wider text-primary hover:underline"
             >
-              Ranking →
+              Pełny ranking →
             </Link>
           }
         >
-          {topScorers.length === 0 ? (
-            <p className="text-sm text-muted-foreground">Brak danych strzeleckich.</p>
+          {topWinners.length === 0 ? (
+            <p className="text-sm text-muted-foreground">Brak zapisanych wygranych meczów.</p>
           ) : (
             <ul className="divide-y divide-outline-variant/35">
-              {topScorers.map((s, idx) => (
+              {topWinners.map((s, idx) => (
                 <li key={s.playerId} className="py-2.5 flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2.5 min-w-0">
                     <span
@@ -240,11 +302,11 @@ export function Dashboard() {
                     <div className="min-w-0">
                       <p className="text-sm font-semibold text-foreground truncate">{s.fullName}</p>
                       <p className="text-xs text-muted-foreground truncate tabular-nums">
-                        „{s.nickname}” • {s.matches} m.
+                        „{s.nickname}” • {s.matches} m. ({s.winRate.toFixed(0)}%)
                       </p>
                     </div>
                   </div>
-                  <Badge color={idx === 0 ? 'amber' : 'green'}>{s.goals} goli</Badge>
+                  <Badge color={idx === 0 ? 'amber' : 'green'}>{s.wins} wygr.</Badge>
                 </li>
               ))}
             </ul>
@@ -252,21 +314,23 @@ export function Dashboard() {
         </Card>
 
         <Card
-          title="Najlepsi asystenci"
+          title="Najwyższa skuteczność"
+          subtitle="Min. 3 rozegrane mecze"
           action={
             <Link
-              to="/statystyki"
-              className="text-xs font-bold uppercase tracking-wider text-primary hover:underline"
+              to="/rankingi?tab=winRate"
+              className="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-primary hover:underline"
             >
-              Statystyki →
+              <Percent className="w-3.5 h-3.5" />
+              Ranking →
             </Link>
           }
         >
-          {topAssists.length === 0 ? (
-            <p className="text-sm text-muted-foreground">Brak danych o asystach.</p>
+          {topWinRate.length === 0 ? (
+            <p className="text-sm text-muted-foreground">Rozegraj min. 3 mecze, aby zobaczyć ranking.</p>
           ) : (
             <ul className="divide-y divide-outline-variant/35">
-              {topAssists.map((s, idx) => (
+              {topWinRate.map((s, idx) => (
                 <li key={s.playerId} className="py-2.5 flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2.5 min-w-0">
                     <span
@@ -281,11 +345,11 @@ export function Dashboard() {
                     <div className="min-w-0">
                       <p className="text-sm font-semibold text-foreground truncate">{s.fullName}</p>
                       <p className="text-xs text-muted-foreground truncate tabular-nums">
-                        „{s.nickname}” • {s.matches} m.
+                        „{s.nickname}” • {s.wins}W / {s.matches}M
                       </p>
                     </div>
                   </div>
-                  <Badge color={idx === 0 ? 'amber' : 'blue'}>{s.assists} as.</Badge>
+                  <Badge color={idx === 0 ? 'amber' : 'blue'}>{s.winRate.toFixed(1)}%</Badge>
                 </li>
               ))}
             </ul>
@@ -297,7 +361,7 @@ export function Dashboard() {
           className="border-[#F59E0B]/40"
           action={
             <Link
-              to="/rankingi"
+              to="/rankingi?tab=mvp"
               className="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-secondary hover:underline"
             >
               <Trophy className="w-3.5 h-3.5" />

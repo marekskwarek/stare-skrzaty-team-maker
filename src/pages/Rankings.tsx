@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
-import { Award, CalendarCheck, Medal, Percent, Target, Trophy } from 'lucide-react';
+import { useSearchParams } from 'react-router-dom';
+import { Award, CalendarCheck, Medal, Percent, Trophy } from 'lucide-react';
 import { PositionBadge, SkillBadge } from '../components/football';
 import { Badge } from '../components/ui/Badge';
 import { Card } from '../components/ui/Card';
@@ -7,32 +8,28 @@ import { computePlayerStats } from '../lib/stats';
 import { useData } from '../store/DataContext';
 import type { PlayerStats } from '../types';
 
-type RankingTab = 'canadian' | 'scorers' | 'mvp' | 'winRate' | 'matches';
+type RankingTab = 'wins' | 'winRate' | 'mvp' | 'matches';
+
+const VALID_TABS: RankingTab[] = ['wins', 'winRate', 'mvp', 'matches'];
 
 const TABS: Array<{ id: RankingTab; label: string; icon: typeof Trophy; description: string }> = [
   {
-    id: 'canadian',
-    label: 'Klasyfikacja kanadyjska',
+    id: 'wins',
+    label: 'Ranking wygranych',
     icon: Trophy,
-    description: 'Suma strzelonych bramek i asyst (G + A).',
+    description: 'Łączna liczba wygranych meczów zawodnika niezależnie od drużyny, w której występował.',
   },
   {
-    id: 'scorers',
-    label: 'Top strzelcy',
-    icon: Target,
-    description: 'Zawodnicy z największą liczbą zdobytych bramek.',
+    id: 'winRate',
+    label: 'Ranking skuteczności',
+    icon: Percent,
+    description: 'Procent zwycięstw (uwzględnia graczy z minimum 3 rozegranymi meczami).',
   },
   {
     id: 'mvp',
     label: 'Ranking MVP',
     icon: Award,
     description: 'Liczba tytułów najlepszego zawodnika meczu.',
-  },
-  {
-    id: 'winRate',
-    label: 'Ranking skuteczności',
-    icon: Percent,
-    description: 'Procent zwycięstw (uwzględnia graczy z minimum 3 meczami).',
   },
   {
     id: 'matches',
@@ -88,39 +85,48 @@ function getPodiumRowClass(rank: number): string {
 }
 
 /**
- * Strona rankingów: klasyfikacja kanadyjska, strzelcy, MVP, skuteczność i rozegrane mecze.
+ * Strona rankingów: wygrane mecze (niezależnie od drużyny), skuteczność, MVP i rozegrane mecze.
  */
 export function Rankings() {
   const { data } = useData();
-  const [activeTab, setActiveTab] = useState<RankingTab>('canadian');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const paramTab = searchParams.get('tab') as RankingTab | null;
+  const activeTab: RankingTab = paramTab && VALID_TABS.includes(paramTab) ? paramTab : 'wins';
+
   const [seasonId, setSeasonId] = useState<string>(data.currentSeasonId);
+
+  const handleTabChange = (tab: RankingTab) => {
+    setSearchParams(tab === 'wins' ? {} : { tab });
+  };
 
   const stats = useMemo(() => computePlayerStats(data, seasonId), [data, seasonId]);
 
   const rankedRows = useMemo<PlayerStats[]>(() => {
     switch (activeTab) {
-      case 'canadian':
+      case 'wins':
         return [...stats]
-          .filter((s) => s.matches > 0 || s.canadianPoints > 0)
+          .filter((s) => s.matches > 0)
           .sort((a, b) =>
-            b.canadianPoints !== a.canadianPoints
-              ? b.canadianPoints - a.canadianPoints
-              : b.goals !== a.goals
-                ? b.goals - a.goals
+            b.wins !== a.wins
+              ? b.wins - a.wins
+              : b.winRate !== a.winRate
+                ? b.winRate - a.winRate
                 : a.matches - b.matches,
           );
-      case 'scorers':
-        return [...stats]
-          .filter((s) => s.goals > 0)
-          .sort((a, b) => (b.goals !== a.goals ? b.goals - a.goals : a.matches - b.matches));
-      case 'mvp':
-        return [...stats]
-          .filter((s) => s.mvpCount > 0)
-          .sort((a, b) => (b.mvpCount !== a.mvpCount ? b.mvpCount - a.mvpCount : a.matches - b.matches));
       case 'winRate':
         return [...stats]
           .filter((s) => s.matches >= 3)
           .sort((a, b) => (b.winRate !== a.winRate ? b.winRate - a.winRate : b.wins - a.wins));
+      case 'mvp':
+        return [...stats]
+          .filter((s) => s.mvpCount > 0)
+          .sort((a, b) =>
+            b.mvpCount !== a.mvpCount
+              ? b.mvpCount - a.mvpCount
+              : b.wins !== a.wins
+                ? b.wins - a.wins
+                : a.matches - b.matches,
+          );
       case 'matches':
         return [...stats]
           .filter((s) => s.matches > 0)
@@ -138,7 +144,7 @@ export function Rankings() {
             Tabele i rankingi
           </h1>
           <p className="text-sm text-muted-foreground mt-1">
-            Zestawienie najlepszych zawodników drużyny Stare Skrzaty.
+            Indywidualny ranking wygranych, skuteczności i MVP — zliczany niezależnie od drużyny.
           </p>
         </div>
 
@@ -165,7 +171,7 @@ export function Rankings() {
               <button
                 key={id}
                 type="button"
-                onClick={() => setActiveTab(id)}
+                onClick={() => handleTabChange(id)}
                 className={`inline-flex items-center gap-2 min-h-[44px] sm:min-h-[40px] px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold border whitespace-nowrap transition-colors duration-150 ${
                   active
                     ? 'bg-primary text-primary-foreground border-primary shadow-sm'
@@ -192,15 +198,13 @@ export function Rankings() {
                   ? 'border-slate-400/45 bg-surface-lowest dark:bg-surface-low'
                   : 'border-orange-500/40 bg-surface-lowest dark:bg-surface-low';
             const metricValue =
-              activeTab === 'canadian'
-                ? `${row.canadianPoints} pkt (${row.goals}G + ${row.assists}A)`
-                : activeTab === 'scorers'
-                  ? `${row.goals} goli`
-                  : activeTab === 'mvp'
-                    ? `${row.mvpCount}x MVP`
-                    : activeTab === 'winRate'
-                      ? `${row.winRate.toFixed(1)}%`
-                      : `${row.matches} meczów`;
+              activeTab === 'wins'
+                ? `${row.wins} wygranych (${row.winRate.toFixed(0)}%)`
+                : activeTab === 'mvp'
+                  ? `${row.mvpCount}x MVP`
+                  : activeTab === 'winRate'
+                    ? `${row.winRate.toFixed(1)}% (${row.wins}W / ${row.matches}M)`
+                    : `${row.matches} meczów (${row.wins}W)`;
             return (
               <div
                 key={row.playerId}
@@ -237,22 +241,20 @@ export function Rankings() {
           <table className="w-full text-left border-collapse text-sm tabular-nums">
             <thead>
               <tr className="border-b border-outline-variant/50 bg-surface-container/70 dark:bg-surface-lowest/70 text-[11px] uppercase tracking-wider text-muted-foreground">
-                <th className="py-2.5 px-4 w-14">Poz.</th>
-                <th className="py-2.5 px-4">Zawodnik</th>
-                <th className="py-2.5 px-4 text-center hidden md:table-cell">Ocena</th>
-                <th className="py-2.5 px-4 text-center">M</th>
-                <th className="py-2.5 px-4 text-center hidden md:table-cell">W / R / P</th>
-                <th className="py-2.5 px-4 text-center">Gole</th>
-                <th className="py-2.5 px-4 text-center hidden sm:table-cell">Asysty</th>
-                <th className="py-2.5 px-4 text-center">G+A</th>
-                <th className="py-2.5 px-4 text-center">MVP</th>
-                <th className="py-2.5 px-4 text-right">Skut. %</th>
+                <th className="py-3 px-4 w-14 font-bold">Poz.</th>
+                <th className="py-3 px-4 font-bold">Zawodnik</th>
+                <th className="py-3 px-4 text-center hidden md:table-cell font-bold">Ocena</th>
+                <th className="py-3 px-4 text-center font-bold">M</th>
+                <th className="py-3 px-4 text-center font-bold">Wygrane</th>
+                <th className="py-3 px-4 text-center hidden sm:table-cell font-bold">R / P</th>
+                <th className="py-3 px-4 text-center font-bold">MVP</th>
+                <th className="py-3 px-4 text-right font-bold">Skut. %</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-outline-variant/35">
               {rankedRows.length === 0 ? (
                 <tr>
-                  <td colSpan={10} className="px-4 py-10 text-center text-muted-foreground">
+                  <td colSpan={8} className="px-4 py-10 text-center text-muted-foreground">
                     Brak zawodników spełniających kryteria tego rankingu.
                   </td>
                 </tr>
@@ -288,17 +290,11 @@ export function Rankings() {
                         <SkillBadge skill={row.skill} />
                       </td>
                       <td className="py-2.5 px-4 text-center font-semibold">{row.matches}</td>
-                      <td className="py-2.5 px-4 text-center text-xs text-muted-foreground hidden md:table-cell">
-                        <span className="text-emerald-600 dark:text-emerald-400 font-semibold">
-                          {row.wins}
-                        </span>{' '}
-                        / {row.draws} /{' '}
-                        <span className="text-rose-600 dark:text-rose-400">{row.losses}</span>
-                      </td>
-                      <td className="py-2.5 px-4 text-center font-bold">{row.goals}</td>
-                      <td className="py-2.5 px-4 text-center hidden sm:table-cell">{row.assists}</td>
                       <td className="py-2.5 px-4 text-center">
-                        <Badge color={rank === 1 ? 'amber' : 'green'}>{row.canadianPoints}</Badge>
+                        <Badge color={rank === 1 ? 'amber' : 'green'}>{row.wins}</Badge>
+                      </td>
+                      <td className="py-2.5 px-4 text-center text-xs text-muted-foreground hidden sm:table-cell">
+                        {row.draws} / <span className="text-rose-600 dark:text-rose-400">{row.losses}</span>
                       </td>
                       <td className="py-2.5 px-4 text-center">
                         {row.mvpCount > 0 ? (
